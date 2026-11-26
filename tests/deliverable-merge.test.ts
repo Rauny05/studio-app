@@ -43,3 +43,18 @@ test("no saved copy returns the sheet row untouched", () => {
     overallStatus: "pending" as const, deliverables: [] };
   assert.equal(mergeSheetRow(sheet, undefined), sheet);
 });
+
+test("repeated labels keep their own completion state and URL", () => {
+  const reel = (status: "Pending" | "Completed") => ({ label: "1 IG Reel", status });
+  const sheet = { ...base, id: "fe26-04", pnNo: "fe26-04", brand: "Adobe", poc: "", pocName: "", pocCompany: "",
+    overallStatus: "pending" as const, deliverables: [reel("Completed"), reel("Pending"), reel("Pending")] };
+  const saved = { ...sheet, deliverables: [
+    reel("Pending"),
+    { ...reel("Completed"), publishedUrl: "https://instagram.com/reel/x" },
+    reel("Pending"),
+  ] };
+  const m = mergeSheetRow(sheet, saved);
+  assert.deepEqual(m.deliverables.map((d) => d.status), ["Completed", "Completed", "Pending"]);
+  assert.equal(m.deliverables[1].publishedUrl, "https://instagram.com/reel/x");
+  assert.equal(m.deliverables[2].publishedUrl, undefined);
+});

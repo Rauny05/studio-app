@@ -132,10 +132,15 @@ export async function markCompletedInSheet(row: DeliverableRow, item: Deliverabl
     const cellData = (await cellRes.json()) as { values?: string[][] };
     const currentText = cellData.values?.[0]?.[0] ?? "";
 
+    // Flip only this occurrence when the cell repeats the same line.
+    const wanted = item.label.trim().toLowerCase();
+    const position = row.deliverables.indexOf(item);
+    const occurrence = row.deliverables.slice(0, position).filter((d) => d.label.trim().toLowerCase() === wanted).length;
+    let seen = 0;
     let matched = false;
     const updatedLines = currentText.split("\n").map((line) => {
       const label = line.replace(/\s*-\s*(Pending|Completed)\s*$/i, "").trim();
-      if (label.toLowerCase() === item.label.trim().toLowerCase()) {
+      if (label.toLowerCase() === wanted && seen++ === occurrence) {
         matched = true;
         return `${label} - Completed`;
       }
@@ -190,5 +195,6 @@ export async function markNewlyCompletedInSheet(
   newOverrides: Record<string, DeliverableRow>
 ) {
   const completed = findNewlyCompleted(previousOverrides, newOverrides);
-  await Promise.allSettled(completed.map(({ row, item }) => markCompletedInSheet(row, item)));
+  // Sequential: items in the same row share one cell.
+  for (const { row, item } of completed) await markCompletedInSheet(row, item);
 }

@@ -1689,11 +1689,12 @@ export function DeliverablesView() {
     setOverrides(next);
     // Persist to Redis so all web app users see the updated state
     const currentOverrides = { ...overrides, [updated.id]: toStore };
-    await fetch("/api/sync/deliverable-overrides", {
+    const res = await fetch("/api/sync/deliverable-overrides", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(currentOverrides),
     });
+    if (!res.ok) throw new Error(`Save failed: ${res.status}`);
   }
 
   async function handleCreate(row: DeliverableRow) {

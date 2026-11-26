@@ -10,17 +10,36 @@ function computeOverallStatus(deliverables: DeliverableItem[], payment100: boole
 }
 
 /**
+ * One key per item that stays unique when a sheet cell repeats a line
+ * ("1 IG Reel" x4): the label plus its position among identical labels.
+ */
+export function occurrenceKeys(items: { label: string }[]): string[] {
+  const seen = new Map<string, number>();
+  return items.map((d) => {
+    const label = d.label.trim().toLowerCase();
+    const n = seen.get(label) ?? 0;
+    seen.set(label, n + 1);
+    return `${label}#${n}`;
+  });
+}
+
+/**
  * Sheet owns the deliverable list, brand and POC so sheet edits always show.
  * The saved override only contributes per-item completion state (matched by
  * label) plus payment/note fields.
  */
 export function mergeSheetRow(row: DeliverableRow, ov: DeliverableRow | undefined): DeliverableRow {
   if (!ov) return row;
-  const key = (label: string) => label.trim().toLowerCase();
-  const savedByLabel = new Map((ov.deliverables ?? []).map((d) => [key(d.label), d]));
-  const deliverables = row.deliverables.map((d) => {
-    const saved = savedByLabel.get(key(d.label));
-    return saved ? { ...d, ...saved, label: d.label } : d;
+  const savedItems = ov.deliverables ?? [];
+  const savedKeys = occurrenceKeys(savedItems);
+  const savedByKey = new Map(savedItems.map((d, i) => [savedKeys[i], d]));
+  const sheetKeys = occurrenceKeys(row.deliverables);
+  const deliverables = row.deliverables.map((d, i): DeliverableItem => {
+    const saved = savedByKey.get(sheetKeys[i]);
+    if (!saved) return d;
+    // A saved "Pending" must not hide a line the sheet already marks Completed.
+    const done = saved.status === "Completed" || d.status === "Completed";
+    return { ...d, ...saved, label: d.label, status: done ? "Completed" : "Pending" };
   });
   return {
     ...ov,
