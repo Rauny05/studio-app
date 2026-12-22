@@ -5,8 +5,8 @@ import { Icon } from "./Icon";
 
 /**
  * Native <dialog>: the browser traps focus, blocks the page behind it and
- * returns focus on close. "panel" slides in from the right and fills the
- * screen on a phone. "modal" sits in the centre.
+ * returns focus on close. Both kinds open in the centre. "panel" is wider and
+ * fills the screen on a phone; "modal" stays a small window.
  */
 export function Dialog({ kind = "modal", label, title, onClose, footer, children }: {
   kind?: "modal" | "panel";
