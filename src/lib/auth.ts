@@ -8,7 +8,7 @@ import { loadUsers } from "@/lib/users-store";
 export type { AllowedUser } from "@/lib/users-store";
 
 export const ADMIN_EMAIL = "raunaq@rmmedia.in";
-export const ALL_PERMISSIONS = ["dashboard", "projects", "deliverables", "calendar", "settings", "todos"];
+export const ALL_PERMISSIONS = ["dashboard", "projects", "deliverables", "settings"];
 
 export const authOptions: NextAuthOptions = {
   providers: [

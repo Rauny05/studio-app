@@ -16,10 +16,26 @@ function inferYear(day: number, month: number): number {
   return candidate < new Date(now.getTime() - 86_400_000) ? thisYear + 1 : thisYear;
 }
 
+const WEEKDAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+
+/**
+ * "23 Nov Mon" has no year, but the weekday pins it down: pick the year closest
+ * to today in which that date falls on that weekday.
+ */
+function yearFromWeekday(day: number, month: number, weekday: string): number | null {
+  const target = WEEKDAYS.indexOf(weekday.slice(0, 3).toLowerCase());
+  const thisYear = new Date().getFullYear();
+  for (const offset of [0, 1, -1, 2, -2]) {
+    const d = new Date(thisYear + offset, month - 1, day);
+    if (d.getMonth() === month - 1 && d.getDay() === target) return thisYear + offset;
+  }
+  return null;
+}
+
 /**
  * Parse any go-live date string into YYYY-MM-DD.
  * Handles: "4th June Thu", "12 Jun 2025", "Jun 12", DD/MM/YYYY, YYYY-MM-DD.
- * Infers current/next year when no year is given.
+ * With no year, uses the weekday to find it, else the current/next year.
  */
 export function parseGoLiveDate(raw: string): string | null {
   if (!raw) return null;
@@ -44,6 +60,7 @@ export function parseGoLiveDate(raw: string): string | null {
     .replace(/\s+/g, " ")
     .trim();
 
+  const weekdayMatch = trimmed.match(/\b(sun|mon|tue|wed|thu|fri|sat)[a-z]*\b/i);
   const dayMatch   = cleaned.match(/\b(\d{1,2})\b/);
   const yearMatch  = cleaned.match(/\b(20\d{2})\b/);
   const monthMatch = cleaned.match(
@@ -53,7 +70,8 @@ export function parseGoLiveDate(raw: string): string | null {
   if (dayMatch && monthMatch) {
     const day   = parseInt(dayMatch[1], 10);
     const month = MONTH_NAMES[monthMatch[1].toLowerCase()];
-    const year  = yearMatch ? parseInt(yearMatch[1], 10) : inferYear(day, month);
+    const year  = yearMatch ? parseInt(yearMatch[1], 10)
+      : (weekdayMatch && yearFromWeekday(day, month, weekdayMatch[1])) || inferYear(day, month);
     return toISODate(year, month, day);
   }
 

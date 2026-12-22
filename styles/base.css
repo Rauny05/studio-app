@@ -1,0 +1,373 @@
+@theme {
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --color-unfocused-border-color: var(--unfocused-border-color);
+  --color-focused-border-color: var(--focused-border-color);
+  --color-button-disabled-color: var(--button-disabled-color);
+  --color-disabled-text-color: var(--disabled-text-color);
+  --color-geist-error: var(--geist-error);
+  --color-subtitle: var(--subtitle);
+  --padding-geist-quarter: var(--geist-quarter-pad);
+  --padding-geist-half: var(--geist-half-pad);
+  --padding-geist: var(--geist-pad);
+  --spacing-geist: var(--geist-pad);
+  --spacing-geist-half: var(--geist-half-pad);
+  --spacing-geist-quarter: var(--geist-quarter-pad);
+  --radius-geist: var(--geist-border-radius);
+  --font-geist: var(--geist-font);
+  --animate-spinner: spinner 1.2s linear infinite
+}
+
+/* ── App Shell ──────────────────────────────── */
+
+html, body {
+  height: 100%;
+  margin: 0;
+  /* Native app feel: no bounce/pull-to-refresh, no selection flash */
+  overscroll-behavior: none;
+  -webkit-overflow-scrolling: touch;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+/* Safe area insets for notch / home indicator */
+
+body {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* Global tap highlight suppression */
+
+*, *::before, *::after {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Interactive elements: ensure minimum 44px touch target */
+
+button, a, [role="button"] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+/* Text selection: only in content areas */
+
+input, textarea, [contenteditable] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+@keyframes popover-in {
+  from { opacity: 0; transform: scale(0.92) translateY(8px); transform-origin: bottom right; }
+  to   { opacity: 1; transform: scale(1)    translateY(0);   transform-origin: bottom right; }
+}
+
+/* ── FlowTrack Cash Tracker ─────────────────── */
+
+@keyframes cashModalSlide {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cashToastIn {
+  from { opacity: 0; transform: translateY(-8px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes cashShake {
+  0%, 100% { transform: translateX(0); }
+  20%       { transform: translateX(-4px); }
+  40%       { transform: translateX(4px); }
+  60%       { transform: translateX(-3px); }
+  80%       { transform: translateX(3px); }
+}
+
+.animate-shake {
+  animation: cashShake 400ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes search-in {
+  from { opacity: 0; transform: scale(0.96) translateY(-8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* ═══════════════════════════════════════════════
+   CARD MODAL — CONTENT MODAL
+   ═══════════════════════════════════════════════ */
+
+.content-modal {
+  max-width: 680px;
+  width: 100%;
+  max-height: 90vh;
+}
+
+/* Script editor */
+
+.script-editor {
+  font-family: "JetBrains Mono", "Fira Code", "Menlo", monospace !important;
+  font-size: 12.5px !important;
+  line-height: 1.7 !important;
+  min-height: 200px;
+}
+
+@keyframes confirmSlideUp {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* New board modal */
+
+.new-board-modal {
+  max-width: 440px;
+}
+
+.new-board-heading {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--app-text);
+  margin: 0;
+}
+
+.new-board-preview {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid;
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+
+.new-board-preview-emoji {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.new-board-preview-thumbnail {
+  width: 100%;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+  flex-basis: 100%;
+  order: -1;
+}
+
+.new-board-preview-title {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* Emoji picker */
+
+.emoji-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.emoji-btn {
+  font-size: 18px;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background: var(--app-elevated);
+  cursor: pointer;
+  transition: transform 100ms ease, border-color 100ms ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.emoji-btn:hover { transform: scale(1.06); }
+
+.emoji-btn.selected { border-color: var(--app-text); }
+
+/* ═══════════════════════════════════════════════
+   ANIMATIONS
+   ═══════════════════════════════════════════════ */
+
+@keyframes popover-in {
+  from { opacity: 0; transform: scale(0.92) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* ── Script Templates ───────────────────────── */
+
+.template-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 100;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  padding: 6px;
+  min-width: 210px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.template-item {
+  width: 100%;
+  text-align: left;
+  padding: 7px 8px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--app-text);
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.template-item:hover { background: var(--app-hover); }
+
+.template-confirm-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 8px;
+}
+
+.template-action-btn {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  border: 1px solid var(--app-border);
+  background: var(--app-elevated);
+  color: var(--app-text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.template-action-btn:hover { background: var(--app-hover); }
+
+/* ── PWA / Native App — Splash Screen ───────────────────────── */
+
+#pwa-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--app-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+  padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0)
+           env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+}
+
+#pwa-splash.splash-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.splash-logo {
+  width: 88px;
+  height: 88px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.2);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  animation: splash-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.splash-logo span {
+  font-size: 30px;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: -1px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+}
+
+.splash-name {
+  font-size: 18px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  letter-spacing: 0.3px;
+  margin-bottom: 48px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+  animation: splash-fade 0.6s 0.15s ease both;
+}
+
+.splash-loader {
+  display: flex;
+  gap: 6px;
+  animation: splash-fade 0.5s 0.3s ease both;
+}
+
+.splash-loader span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.6);
+  animation: splash-dot 1.2s infinite ease-in-out;
+}
+
+.splash-loader span:nth-child(2) { animation-delay: 0.2s; }
+
+.splash-loader span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes splash-pop {
+  from { opacity: 0; transform: scale(0.7); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes splash-fade {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes splash-dot {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+  40%           { transform: scale(1.0); opacity: 1; }
+}
+
+/* Only show splash screen in standalone PWA mode */
+
+@media not all and (display-mode: standalone) {
+  #pwa-splash { display: none; }
+}
+
+/* ═══════════════════════════════════════════════
+   SETTINGS — REMINDERS
+   ═══════════════════════════════════════════════ */
+
+.settings-reminder-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+/* ── Unslop pass: figures and signature ─────────────── */
+
+body { font-variant-numeric: tabular-nums; }
+
+:focus-visible { outline: 2px solid var(--app-text); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

@@ -7,12 +7,11 @@ import { NextRequest, NextResponse } from "next/server";
 import webpush from "web-push";
 import { dataGet } from "@/lib/data-store";
 import type { DeliverableRow } from "@/app/api/deliverables/route";
-import { parseGoLiveDate } from "@/lib/go-live-date";
+import { mergeSheetRow, unwrapOverrides } from "@/lib/deliverable-merge";
+import { getSheetRows } from "@/lib/sheet-source";
 
 const PUSH_SUBS_KEY = "studio:push:subscriptions";
 const OVERRIDES_KEY = "studio:sync:deliverable-overrides";
-const SHEET_ID      = "1PImkkw3DEsbZ8Vaveqmc-nyPkP_xQhoAGfesPeE1_fY";
-const SHEET_GID     = "1182035153";
 
 webpush.setVapidDetails(
   process.env.VAPID_SUBJECT!,
@@ -22,29 +21,6 @@ webpush.setVapidDetails(
 
 function toDateStr(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
-function parseCSVRows(text: string): string[][] {
-  const rows: string[][] = [];
-  let current: string[] = [];
-  let field = "";
-  let inQuotes = false;
-  for (let i = 0; i < text.length; i++) {
-    const char = text[i];
-    const next  = text[i + 1];
-    if (inQuotes) {
-      if (char === '"' && next === '"') { field += '"'; i++; }
-      else if (char === '"') { inQuotes = false; }
-      else field += char;
-    } else {
-      if (char === '"')  { inQuotes = true; }
-      else if (char === ",") { current.push(field); field = ""; }
-      else if (char === "\n") { current.push(field); field = ""; rows.push(current); current = []; }
-      else if (char !== "\r") field += char;
-    }
-  }
-  if (current.length > 0 || field) { current.push(field); rows.push(current); }
-  return rows;
 }
 
 // Determine which deliverables on a row are "video" type (reel/video/short/yt/event)
@@ -100,34 +76,20 @@ export async function GET(req: NextRequest) {
   const tomorrowStr = toDateStr(tomorrowIst);
 
   // ── 2. Load overrides from Redis (contains goLiveDate) ───────────────────
-  const envelope = await dataGet<{ data: Record<string, DeliverableRow> }>(OVERRIDES_KEY).catch(() => null);
-  const overrides: Record<string, DeliverableRow> = envelope?.data ?? {};
+  const envelope = await dataGet<{ data: unknown }>(OVERRIDES_KEY).catch(() => null);
+  const overrides = unwrapOverrides(envelope?.data);
   const hiddenEnv = await dataGet<{ data: string[] }>("studio:sync:deliverable-hidden").catch(() => null);
   const hidden = new Set<string>(Array.isArray(hiddenEnv?.data) ? hiddenEnv.data : []);
 
-  // ── 3. Load sheet rows to get brand names ────────────────────────────────
-  let sheetRows: DeliverableRow[] = [];
-  try {
-    const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID}`;
-    const res = await fetch(url, { cache: "no-store" });
-    if (res.ok) {
-      const text = await res.text();
-      const rows = parseCSVRows(text);
-      for (let i = 1; i < rows.length; i++) {
-        const row = rows[i];
-        const pnNo  = (row[0] ?? "").trim();
-        const brand = (row[1] ?? "").trim();
-        if (!brand) continue;
-        const id = pnNo || `row-${i}`;
-        const goLiveDate = parseGoLiveDate((row[4] ?? "").trim()) ?? undefined;
-        sheetRows.push({ id, pnNo, brand, goLiveDate } as DeliverableRow);
-      }
-    }
-  } catch { /* non-fatal */ }
+  // ── 3. Load sheet rows ───────────────────────────────────────────────────
+  const sheetRows = await getSheetRows(true).catch((err) => {
+    console.error("[golive-reminders] Could not read the sheet:", err);
+    return [] as DeliverableRow[];
+  });
 
   // Sheet is the source of truth for brand and go-live date; overrides only
   // fill in rows the sheet no longer has. Covers every sheet row, not just saved ones.
-  const merged: DeliverableRow[] = sheetRows.map((r) => ({ ...overrides[r.id], ...r }));
+  const merged: DeliverableRow[] = sheetRows.map((r) => mergeSheetRow(r, overrides[r.id]));
   for (const ov of Object.values(overrides)) {
     if (!sheetRows.some((r) => r.id === ov.id)) merged.push(ov);
   }

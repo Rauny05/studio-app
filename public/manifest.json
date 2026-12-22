@@ -1,17 +1,23 @@
 {
   "name": "RM Studio",
   "short_name": "RM Studio",
-  "description": "Content creator workspace — kanban, deliverables, reels, calendar, dashboard",
+  "description": "Campaign deliverables, reels and scripts for RM Media",
   "id": "/?source=pwa",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
-  "background_color": "#6c28d9",
-  "theme_color": "#6c28d9",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "background_color": "#0e0e10",
+  "theme_color": "#0e0e10",
   "orientation": "portrait-primary",
   "lang": "en-US",
-  "categories": ["productivity", "utilities"],
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
   "prefer_related_applications": false,
   "icons": [
     {
@@ -41,32 +47,40 @@
   ],
   "shortcuts": [
     {
-      "name": "Dashboard",
-      "short_name": "Home",
-      "description": "Open the main dashboard",
+      "name": "Today",
+      "short_name": "Today",
+      "description": "Open today's plan",
       "url": "/dashboard?source=shortcut",
-      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
-      "name": "Projects",
-      "short_name": "Projects",
-      "description": "Open kanban boards",
-      "url": "/projects?source=shortcut",
-      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+      "name": "Scripts",
+      "short_name": "Scripts",
+      "description": "Open scripts",
+      "url": "/scripts?source=shortcut",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "Deliverables",
       "short_name": "Deliverables",
       "description": "Open deliverables tracker",
       "url": "/deliverables?source=shortcut",
-      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
-    },
-    {
-      "name": "Calendar",
-      "short_name": "Calendar",
-      "description": "Open content calendar",
-      "url": "/calendar?source=shortcut",
-      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }

@@ -5,11 +5,10 @@ import { NextResponse } from "next/server";
 const ROUTE_PERMISSIONS: Record<string, string> = {
   "/dashboard":    "dashboard",
   "/projects":     "projects",
+  "/scripts":      "projects",
   "/deliverables": "deliverables",
-  "/calendar":     "calendar",
   "/settings":     "settings",
   "/admin":        "admin",
-  "/todos":        "todos",
 };
 
 // Command Center pages (below in matcher): any signed-in user; /api/cc routes enforce their own session check
@@ -66,10 +65,8 @@ export const config = {
     "/projects/:path*",
     "/scripts/:path*",
     "/deliverables/:path*",
-    "/calendar/:path*",
     "/settings/:path*",
     "/admin/:path*",
-    "/todos/:path*",
     "/home/:path*",
     "/my-day/:path*",
     "/tasks/:path*",

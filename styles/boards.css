@@ -1,0 +1,1623 @@
+/* Smooth momentum scrolling in scroll containers */
+.modal-body {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+/* ── Kanban ─────────────────────────────────── */
+.kanban-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 24px var(--page-x);
+}
+.kanban-board {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  overflow-x: auto;
+  overflow-y: hidden;
+  flex: 1;
+  padding-bottom: 16px;
+}
+/* scrollbar */
+.kanban-board::-webkit-scrollbar { height: 6px; }
+.kanban-board::-webkit-scrollbar-track { background: transparent; }
+.kanban-board::-webkit-scrollbar-thumb {
+  background: var(--app-border);
+  border-radius: 99px;
+}
+/* Column */
+.kanban-column {
+  display: flex;
+  flex-direction: column;
+  width: 276px;
+  min-width: 276px;
+  background: var(--app-elevated);
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.kanban-column.drag-over {
+  border-color: var(--app-purple);
+  box-shadow: none;
+}
+.kanban-column-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 10px 10px 12px;
+  border-bottom: 1px solid var(--app-border);
+  gap: 6px;
+}
+.kanban-column-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 580;
+  letter-spacing: 0;
+  color: var(--app-text);
+  background: none;
+  border: none;
+  cursor: text;
+  padding: 0;
+  text-align: left;
+  flex: 1;
+  min-width: 0;
+}
+.kanban-column-count {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--app-text-muted);
+  background: var(--app-hover);
+  padding: 1px 6px;
+  border-radius: 99px;
+}
+.kanban-column-title-input {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 580;
+  color: var(--app-text);
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+  padding: 3px 8px;
+  outline: none;
+}
+.kanban-column-title-input:focus {
+  border-color: var(--app-text-muted);
+}
+.kanban-column-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.kanban-column-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  min-height: 60px;
+  flex: 1;
+}
+.kanban-column-empty {
+  font-size: 12px;
+  color: var(--app-text-muted);
+  text-align: center;
+  padding: 16px 0;
+}
+/* Card */
+.kanban-card {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+  padding: 11px 13px;
+  cursor: grab;
+  transition: box-shadow 160ms ease, transform 160ms ease, opacity 150ms ease;
+  touch-action: none;
+}
+.kanban-card:hover {
+  box-shadow: var(--app-shadow-md);
+  transform: translateY(-1px);
+}
+.kanban-card:active {
+  cursor: grabbing;
+}
+.kanban-card.dragging {
+  opacity: 0.3;
+  box-shadow: none;
+  transform: none;
+}
+.kanban-card.overlay {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  cursor: grabbing;
+  opacity: 1;
+  rotate: 1.5deg;
+  transform: scale(1.02);
+}
+.kanban-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.kanban-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 520;
+  padding: 2px 7px;
+  border-radius: 6px;
+  letter-spacing: 0.01em;
+}
+.kanban-tag.removable button {
+  display: flex;
+  align-items: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  opacity: 0.6;
+  color: inherit;
+}
+.kanban-tag.removable button:hover {
+  opacity: 1;
+}
+.kanban-card-title {
+  font-size: 13.5px;
+  font-weight: 490;
+  color: var(--app-text);
+  margin: 0;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+.kanban-card-desc {
+  font-size: 12px;
+  color: var(--app-text-muted);
+  margin: 4px 0 0;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.kanban-card-due {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--app-text-muted);
+  margin-top: 7px;
+}
+.kanban-card-due.overdue {
+  color: var(--ui-late);
+}
+/* Add card */
+.kanban-add-card-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  color: var(--app-text-muted);
+  background: none;
+  border: none;
+  border-top: 1px solid var(--app-border);
+  cursor: pointer;
+  transition: color 120ms ease, background 120ms ease;
+  text-align: left;
+  letter-spacing: 0;
+}
+.kanban-add-card-btn:hover {
+  color: var(--app-purple-light);
+  background: rgba(227,162,59,0.04);
+}
+.kanban-add-card-form {
+  padding: 8px;
+  border-top: 1px solid var(--app-border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.kanban-add-card-input {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 13px;
+  color: var(--app-text);
+  background: var(--app-surface);
+  border: 1.5px solid var(--app-border);
+  border-radius: 8px;
+  outline: none;
+  resize: none;
+  font-family: inherit;
+  box-sizing: border-box;
+  transition: border-color 150ms, box-shadow 150ms;
+}
+.kanban-add-card-input:focus {
+  border-color: var(--app-purple);
+  box-shadow: none;
+}
+.kanban-add-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+/* Add column */
+.kanban-add-column-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 200px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--app-text-muted);
+  background: var(--app-elevated);
+  border: 1px dashed var(--app-border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: color 120ms ease, border-color 120ms ease, background 120ms ease;
+  white-space: nowrap;
+  align-self: flex-start;
+}
+.kanban-add-column-btn:hover {
+  color: var(--app-text);
+  border-color: var(--app-text-muted);
+  background: var(--app-hover);
+}
+.kanban-add-column-form {
+  min-width: 220px;
+  background: var(--app-elevated);
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-self: flex-start;
+}
+/* Shared button styles */
+.kanban-btn-primary {
+  padding: 6px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--app-accent-fg);
+  background: var(--app-accent);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: opacity 150ms ease, transform 100ms ease, box-shadow 150ms ease;
+  white-space: nowrap;
+  box-shadow: none;
+  letter-spacing: 0;
+}
+.kanban-btn-primary:hover {
+  opacity: 0.9;
+  box-shadow: none;
+  transform: translateY(-1px);
+}
+.kanban-btn-primary:active { transform: translateY(0); }
+.kanban-btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+.kanban-btn-secondary {
+  padding: 6px 13px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--app-text-secondary);
+  background: transparent;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+  white-space: nowrap;
+}
+.kanban-btn-secondary:hover {
+  background: var(--app-hover);
+  color: var(--app-text);
+  border-color: var(--app-text-muted);
+}
+.kanban-btn-danger {
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 480;
+  color: var(--ui-late);
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 120ms ease;
+  white-space: nowrap;
+}
+.kanban-btn-danger:hover { background: rgba(239, 68, 68, 0.15); }
+.kanban-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  color: var(--app-text-muted);
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+  flex-shrink: 0;
+}
+.kanban-icon-btn:hover {
+  background: var(--app-hover);
+  color: var(--app-text);
+}
+.kanban-icon-btn.danger:hover {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--ui-late);
+}
+/* ── Modal ──────────────────────────────────── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 24px;
+}
+.modal-panel {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: var(--app-shadow-lg);
+  display: flex;
+  flex-direction: column;
+  max-height: 90dvh;
+  overflow: hidden;
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid var(--app-border);
+}
+.modal-title-input {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 580;
+  letter-spacing: 0;
+  color: var(--app-text);
+  background: none;
+  border: none;
+  outline: none;
+  padding: 0;
+  font-family: inherit;
+}
+.modal-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+.modal-label {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0.01em;
+  color: var(--app-text-muted);
+  margin-top: 4px;
+}
+.modal-input {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 13px;
+  color: var(--app-text);
+  background: var(--app-elevated);
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  outline: none;
+  font-family: inherit;
+  box-sizing: border-box;
+  color-scheme: dark;
+}
+.modal-input:focus {
+  border-color: var(--app-text-muted);
+}
+.modal-textarea {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 13px;
+  color: var(--app-text);
+  background: var(--app-elevated);
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  outline: none;
+  resize: vertical;
+  font-family: inherit;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+.modal-textarea:focus {
+  border-color: var(--app-text-muted);
+}
+.modal-upload-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 13px;
+  color: var(--app-text);
+  background: var(--app-elevated);
+  border: 1px dashed var(--app-border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease, opacity 120ms ease, transform 120ms ease, box-shadow 120ms ease;
+}
+.modal-upload-btn:hover {
+  background: var(--app-hover);
+  border-color: var(--app-text-muted);
+}
+.modal-remove-btn {
+  display: block;
+  margin-top: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--ui-late);
+  background: rgba(239, 68, 68, 0.07);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease, opacity 120ms ease, transform 120ms ease, box-shadow 120ms ease;
+}
+.modal-remove-btn:hover {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.4);
+}
+.modal-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-height: 24px;
+}
+.modal-tag-add {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.modal-tag-input {
+  flex: 1;
+}
+.modal-color-picker {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.modal-color-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 120ms ease, border-color 120ms ease;
+  padding: 0;
+}
+.modal-color-swatch:hover {
+  transform: scale(1.06);
+}
+.modal-color-swatch.selected {
+  border-color: var(--app-text);
+  transform: scale(1.06);
+}
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-top: 1px solid var(--app-border);
+}
+/* ── Inline card title edit ──────────────────── */
+.kanban-card-title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+.kanban-card-title {
+  flex: 1;
+  font-size: 13.5px;
+  font-weight: 490;
+  color: var(--app-text);
+  margin: 0;
+  line-height: 1.4;
+  letter-spacing: 0;
+  cursor: text;
+  border-radius: 4px;
+  padding: 1px 3px;
+  margin: 0 -3px;
+  transition: background 100ms ease;
+}
+.kanban-card-title:hover {
+  background: var(--app-hover);
+}
+.kanban-card-title-input {
+  flex: 1;
+  font-size: 13.5px;
+  font-weight: 490;
+  color: var(--app-text);
+  background: var(--app-elevated);
+  border: 1px solid var(--app-border);
+  border-radius: 5px;
+  padding: 2px 6px;
+  outline: none;
+  font-family: inherit;
+  line-height: 1.4;
+  letter-spacing: 0;
+  min-width: 0;
+}
+.kanban-card-title-input:focus {
+  border-color: var(--app-text-muted);
+}
+.kanban-card-menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  color: var(--app-text-muted);
+  cursor: pointer;
+  transition: background 100ms ease, color 100ms ease;
+  padding: 0;
+  margin-top: 1px;
+}
+.kanban-card:hover .kanban-card-menu-btn {
+  display: flex;
+}
+.kanban-card-menu-btn:hover {
+  background: var(--app-hover);
+  color: var(--app-text);
+}
+/* ── Quick Add FAB ───────────────────────────── */
+.quick-add-fab {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  height: 44px;
+  padding: 0 18px 0 14px;
+  border-radius: 22px;
+  background: var(--app-text);
+  color: var(--app-surface);
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+  z-index: 50;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.quick-add-fab-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.quick-add-fab:hover {
+  transform: scale(1.04);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+.quick-add-fab:active {
+  transform: scale(0.97);
+}
+.quick-add-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 51;
+}
+.quick-add-popover {
+  position: fixed;
+  bottom: 88px;
+  right: 28px;
+  width: 320px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+  z-index: 52;
+  overflow: hidden;
+  animation: popover-in 150ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.quick-add-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px 8px;
+}
+.quick-add-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--app-text);
+  letter-spacing: 0;
+}
+.quick-add-kbd {
+  font-size: 12px;
+  color: var(--app-text-muted);
+  background: var(--app-elevated);
+  border: 1px solid var(--app-border);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-family: inherit;
+}
+.quick-add-input {
+  display: block;
+  width: 100%;
+  padding: 8px 14px;
+  font-size: 14px;
+  color: var(--app-text);
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--app-border);
+  border-bottom: 1px solid var(--app-border);
+  outline: none;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+.quick-add-input::placeholder { color: var(--app-text-muted); }
+.quick-add-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+}
+.quick-add-select {
+  flex: 1;
+  padding: 6px 8px;
+  font-size: 12.5px;
+  color: var(--app-text);
+  background: var(--app-elevated);
+  border: 1px solid var(--app-border);
+  border-radius: 7px;
+  outline: none;
+  cursor: pointer;
+  font-family: inherit;
+  color-scheme: dark;
+}
+/* ═══════════════════════════════════════════════
+   KANBAN CARD ENHANCEMENTS
+   ═══════════════════════════════════════════════ */
+.kanban-card-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  min-height: 16px;
+}
+.kanban-card-type-badge {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.kanban-card-priority-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.kanban-card-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 7px;
+  flex-wrap: wrap;
+}
+.kanban-card-has-video,
+.kanban-card-has-thumb {
+  display: flex;
+  align-items: center;
+  color: var(--app-text-muted);
+  opacity: 0.6;
+}
+.kanban-column-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--app-text-muted);
+  text-align: center;
+  padding: 20px 8px;
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px 8px;
+  gap: 10px;
+}
+.modal-header-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+.modal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.modal-board-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.modal-column-badge {
+  font-size: 12px;
+  color: var(--app-text-muted);
+  background: var(--app-elevated);
+  border: 1px solid var(--app-border);
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+.modal-title-area {
+  padding: 4px 16px 8px;
+}
+.modal-meta-row {
+  display: flex;
+  gap: 12px;
+  padding: 0 16px 12px;
+  border-bottom: 1px solid var(--app-border);
+  flex-wrap: wrap;
+}
+.modal-meta-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.modal-meta-label {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0.01em;
+  color: var(--app-text-muted);
+}
+.modal-priority-group {
+  display: flex;
+  gap: 4px;
+}
+.modal-priority-btn {
+  font-size: 12px;
+  font-weight: 520;
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--app-border);
+  background: var(--app-elevated);
+  color: var(--app-text-secondary);
+  cursor: pointer;
+  transition: color 100ms ease, background-color 100ms ease, border-color 100ms ease, opacity 100ms ease, transform 100ms ease, box-shadow 100ms ease;
+}
+.modal-priority-btn:hover {
+  color: var(--app-text);
+  background: var(--app-hover);
+}
+.modal-priority-btn.active {
+  font-weight: 600;
+}
+.modal-select {
+  padding: 5px 8px;
+  font-size: 12.5px;
+  color: var(--app-text);
+  background: var(--app-elevated);
+  border: 1px solid var(--app-border);
+  border-radius: 7px;
+  outline: none;
+  cursor: pointer;
+  font-family: inherit;
+  color-scheme: dark light;
+}
+.modal-select:focus {
+  border-color: var(--app-text-muted);
+}
+.modal-date-input {
+  padding: 5px 8px;
+  font-size: 12.5px;
+}
+.modal-date-input.overdue {
+  color: var(--ui-late);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+/* Tabs */
+.modal-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 8px 12px 0;
+}
+.modal-tab {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--app-text-secondary);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: color 100ms ease, border-color 100ms ease;
+  letter-spacing: 0;
+}
+.modal-tab:hover {
+  color: var(--app-text);
+}
+.modal-tab.active {
+  color: var(--app-text);
+  border-bottom-color: var(--app-text);
+  font-weight: 580;
+}
+/* Thumbnail preview */
+.modal-thumbnail-preview {
+  margin-top: 8px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--app-border);
+  aspect-ratio: 16/9;
+  background: var(--app-elevated);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal-thumbnail-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.modal-video-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--ui-progress);
+  text-decoration: none;
+  font-weight: 500;
+}
+.modal-video-link:hover {
+  text-decoration: underline;
+}
+.modal-empty-tags {
+  font-size: 12px;
+  color: var(--app-text-muted);
+  font-style: italic;
+}
+/* ═══════════════════════════════════════════════
+   PROJECTS PAGE
+   ═══════════════════════════════════════════════ */
+.projects-page {
+  padding: 24px;
+  flex: 1;
+  overflow-y: auto;
+}
+.projects-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  gap: 16px;
+}
+.projects-heading {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: 0;
+  color: var(--app-text);
+  margin: 0 0 2px;
+  line-height: 1.2;
+}
+.projects-subheading {
+  font-size: 13px;
+  color: var(--app-text-muted);
+  margin: 0;
+}
+.projects-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 80px 24px;
+  text-align: center;
+}
+.projects-empty-icon {
+  font-size: 48px;
+  line-height: 1;
+  margin-bottom: 4px;
+  filter: grayscale(0.3);
+}
+.projects-empty h3 {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--app-text);
+  margin: 0;
+}
+.projects-empty p {
+  font-size: 13.5px;
+  color: var(--app-text-muted);
+  margin: 0;
+}
+/* Boards grid */
+.boards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+/* ── Swipe-to-delete wrapper ──────────────────────────── */
+.board-card-swipe-wrapper {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+}
+/* Red zone revealed when card slides left */
+.board-card-delete-bg {
+  position: absolute;
+  inset: 0;
+  background: var(--ui-late);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 16px;
+  pointer-events: none;
+}
+.board-card-delete-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  padding: 8px 6px;
+  pointer-events: auto;
+}
+/* Confirmation sheet — overlays the card */
+.board-card-confirm {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: var(--app-surface);
+  border-radius: 12px;
+  border: 1.5px solid rgba(239,68,68,0.3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 18px;
+  gap: 6px;
+  animation: confirmSlideUp 200ms cubic-bezier(0.34,1.56,0.64,1);
+}
+.board-card-confirm-icon { font-size: 28px; line-height: 1; margin-bottom: 2px; }
+.board-card-confirm-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--app-text);
+  text-align: center;
+  margin: 0;
+}
+.board-card-confirm-sub {
+  font-size: 12px;
+  color: var(--app-text-muted);
+  text-align: center;
+  margin: 0 0 6px;
+  line-height: 1.4;
+}
+.board-card-confirm-actions {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+.board-card-confirm-cancel {
+  flex: 1;
+  padding: 9px 0;
+  border-radius: 9px;
+  border: 1px solid var(--app-border);
+  background: var(--app-elevated);
+  color: var(--app-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 120ms;
+}
+.board-card-confirm-cancel:hover { background: var(--app-hover); }
+.board-card-confirm-delete {
+  flex: 1;
+  padding: 9px 0;
+  border-radius: 9px;
+  border: none;
+  background: var(--ui-late);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 120ms;
+}
+.board-card-confirm-delete:hover { background: var(--ui-late); }
+/* Board card */
+.board-card {
+  position: relative;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+  cursor: pointer;
+}
+.board-card:hover {
+  border-color: var(--board-color, var(--app-text-muted));
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  transform: translateY(-1px);
+}
+/* disable hover lift while swiping / when inside swipe wrapper on mobile */
+.board-card.swiping,
+.board-card.swiping:hover {
+  transform: none;
+  box-shadow: none;
+}
+.board-card-color-bar {
+  height: 3px;
+  width: 100%;
+}
+.board-card-body {
+  padding: 16px 16px 12px;
+}
+.board-card-emoji {
+  font-size: 28px;
+  margin-bottom: 10px;
+  line-height: 1;
+}
+.board-card-thumbnail {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  display: block;
+}
+.board-card-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--app-text);
+  margin: 0 0 4px;
+  line-height: 1.3;
+}
+.board-card-desc {
+  font-size: 12.5px;
+  color: var(--app-text-muted);
+  margin: 0 0 12px;
+  line-height: 1.5;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.board-card-stats {
+  display: flex;
+  gap: 12px;
+}
+.board-card-stat {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--app-text-muted);
+}
+.board-card-actions {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+.board-card-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+}
+.board-card-menu {
+  position: absolute;
+  right: 0;
+  top: 32px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  z-index: 20;
+  overflow: hidden;
+  min-width: 150px;
+  animation: popover-in 120ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.board-card-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 12px;
+  font-size: 13px;
+  color: var(--app-text);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  transition: background 80ms ease;
+}
+.board-card-menu button:hover { background: var(--app-hover); }
+.board-card-menu button.danger { color: var(--ui-late); }
+.board-card-menu button.danger:hover { background: rgba(239, 68, 68, 0.07); }
+.board-card-new {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: none;
+  border: 2px dashed var(--app-border);
+  border-radius: 12px;
+  padding: 32px 16px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--app-text-muted);
+  transition: border-color 150ms ease, color 150ms ease, background 150ms ease;
+  min-height: 160px;
+}
+.board-card-new:hover {
+  border-color: var(--app-text-muted);
+  color: var(--app-text);
+  background: var(--app-hover);
+}
+.board-card-new-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--app-elevated);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 150ms ease;
+}
+.board-card-new:hover .board-card-new-icon {
+  background: var(--app-active);
+}
+/* Board color picker */
+.board-color-picker {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.board-color-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  cursor: pointer;
+  transition: transform 100ms ease, border-color 100ms ease, box-shadow 100ms ease;
+  padding: 0;
+}
+.board-color-btn:hover { transform: scale(1.06); }
+.board-color-btn.selected {
+  border-color: var(--app-text);
+  box-shadow: 0 0 0 1px var(--app-surface);
+}
+/* ═══════════════════════════════════════════════
+   BOARD PAGE
+   ═══════════════════════════════════════════════ */
+.board-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+}
+.board-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px var(--page-x) 0;
+  font-size: 12px;
+  color: var(--app-text-muted);
+}
+.board-breadcrumb-link {
+  color: var(--app-text-muted);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 100ms ease;
+}
+.board-breadcrumb-link:hover { color: var(--app-text); }
+.board-breadcrumb-current {
+  color: var(--app-text-secondary);
+  font-weight: 500;
+}
+/* ═══════════════════════════════════════════════
+   BUTTONS
+   ═══════════════════════════════════════════════ */
+.kanban-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--app-accent-fg);
+  background: var(--app-accent);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: opacity 120ms ease, transform 100ms ease, box-shadow 150ms ease;
+  white-space: nowrap;
+  font-family: inherit;
+  letter-spacing: 0;
+  box-shadow: none;
+}
+.kanban-btn-primary:hover { opacity: 0.88; }
+.kanban-btn-primary:active { transform: scale(0.97) translateY(0); }
+.kanban-btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+.kanban-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 13px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--app-text-secondary);
+  background: transparent;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 100ms ease, border-color 100ms ease, color 100ms ease;
+  white-space: nowrap;
+  font-family: inherit;
+}
+.kanban-btn-secondary:hover {
+  background: var(--app-hover);
+  border-color: var(--app-text-muted);
+  color: var(--app-text);
+}
+.kanban-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ui-late);
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 100ms ease;
+  white-space: nowrap;
+  font-family: inherit;
+}
+.kanban-btn-danger:hover { background: rgba(239, 68, 68, 0.14); }
+.kanban-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  color: var(--app-text-muted);
+  cursor: pointer;
+  transition: background 100ms ease, color 100ms ease;
+  padding: 0;
+  flex-shrink: 0;
+}
+.kanban-icon-btn:hover {
+  background: var(--app-hover);
+  color: var(--app-text);
+}
+.kanban-icon-btn.danger:hover {
+  background: rgba(239, 68, 68, 0.08);
+  color: var(--ui-late);
+}
+/* On desktop the sidebar sits beside the page, so nothing should cover it. */
+@media (max-width: 768px) {
+
+  /* ── Projects ────────────────────────── */
+  .projects-page {
+    padding: 14px;
+  }
+
+  .projects-heading {
+    font-size: 19px;
+  }
+
+  .projects-header {
+    margin-bottom: 14px;
+    align-items: center;
+  }
+
+  .boards-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .board-card-body {
+    padding: 12px 12px 10px;
+  }
+
+  .board-card-emoji {
+    font-size: 22px;
+    margin-bottom: 7px;
+  }
+
+  .board-card-title {
+    font-size: 13.5px;
+  }
+
+  /* ── Kanban ──────────────────────────── */
+  .kanban-page {
+    padding: 10px 12px;
+  }
+
+  .board-breadcrumb {
+    padding: 6px 12px 0;
+  }
+
+  .kanban-board {
+    gap: 8px;
+    padding-bottom: 80px;
+  }
+
+  .kanban-column {
+    width: 82vw;
+    min-width: 260px;
+    max-width: 320px;
+  }
+
+  /* ── Modals → bottom sheet on mobile ─── */
+  .modal-overlay {
+    padding: 0;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .modal-panel {
+    border-radius: 12px 18px 0 0;
+    max-height: 92dvh;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .content-modal {
+    max-height: 92dvh;
+    max-width: 100%;
+    width: 100%;
+    border-radius: 12px 18px 0 0;
+  }
+
+  .modal-meta-row {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .new-board-modal {
+    max-width: 100%;
+  }
+
+  /* ── Search overlay ──────────────────── */
+  .search-overlay {
+    padding-top: 4vh;
+    align-items: flex-start;
+  }
+
+  .search-panel {
+    margin: 0 8px;
+    border-radius: 12px;
+  }
+
+  /* ── Quick add FAB ───────────────────── */
+  .quick-add-fab {
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    right: 16px;
+    height: 44px;
+    width: 44px;
+    padding: 0;
+    border-radius: 50%;
+    justify-content: center;
+  }
+  .quick-add-fab-label { display: none; }
+
+  .quick-add-popover {
+    right: 12px;
+    left: 12px;
+    width: auto;
+    bottom: calc(132px + env(safe-area-inset-bottom, 0px));
+
+  }
+
+  /* ── Filter bar ──────────────────────── */
+  .filter-bar {
+    padding: 8px 12px;
+    gap: 6px;
+  }
+
+  /* ── Auth pages ──────────────────────── */
+  .auth-card {
+    padding: 28px 24px;
+  }
+}
+/* ── Small phones (≤480px) ───────────────────── */
+@media (max-width: 480px) {
+
+  .boards-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .projects-page {
+    padding: 11px;
+  }
+
+  .kanban-column {
+    width: 88vw;
+    min-width: 240px;
+  }
+}
+/* ═══════════════════════════════════════════════
+   MISC UTILITIES
+   ═══════════════════════════════════════════════ */
+.kanban-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex: 1;
+  color: var(--app-text-muted);
+  font-size: 14px;
+}
+/* ── Filter Bar ─────────────────────────────── */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 0 16px;
+  background: var(--app-bg);
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.filter-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 7px;
+  padding: 5px 10px;
+  min-width: 150px;
+}
+.filter-search-input {
+  border: none;
+  background: transparent;
+  color: var(--app-text);
+  font-size: 12px;
+  outline: none;
+  width: 100%;
+}
+.filter-search-input::placeholder { color: var(--app-text-muted); }
+.filter-select {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  color: var(--app-text);
+  font-size: 12px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  outline: none;
+  cursor: pointer;
+}
+.filter-toggle-btn {
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--app-border);
+  background: transparent;
+  color: var(--app-text-muted);
+  cursor: pointer;
+  transition: color 0.15s, background-color 0.15s, border-color 0.15s, opacity 0.15s, transform 0.15s, box-shadow 0.15s;
+  white-space: nowrap;
+}
+.filter-toggle-btn:hover { background: var(--app-hover); color: var(--app-text); }
+.filter-toggle-btn.active {
+  background: #7c3aed22;
+  border-color: #7c3aed66;
+  color: var(--app-purple);
+}
+.filter-clear-btn {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: none;
+  background: var(--app-elevated);
+  color: var(--app-text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.filter-clear-btn:hover { color: var(--app-text); }
+/* ── Card word count badge ───────────────────── */
+.kanban-card-word-count {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--app-text-muted);
+}
+/* Lift FAB above bottom nav in native app */
+[data-native="true"] .quick-add-fab {
+  bottom: calc(60px + env(safe-area-inset-bottom, 0px) + 16px);
+  right: 20px;
+}
+[data-native="true"] .quick-add-popover {
+  bottom: calc(60px + env(safe-area-inset-bottom, 0px) + 72px);
+}
+/* ═══════════════════════════════════════════════════════════
+   Card modal — image upload
+══════════════════════════════════════════════════════════ */
+.modal-thumb-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.modal-thumb-or {
+  font-size: 12px;
+  color: var(--app-text-muted);
+  flex-shrink: 0;
+}
+.modal-upload-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.modal-thumb-clear {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0,0,0,0.55);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 120ms;
+}
+.modal-thumb-clear:hover { background: rgba(0,0,0,0.8); }

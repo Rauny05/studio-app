@@ -29,6 +29,7 @@
     "@remotion/player": "4.0.441",
     "@remotion/shapes": "4.0.441",
     "@remotion/tailwind-v4": "4.0.441",
+    "@tanstack/react-virtual": "^3.13.12",
     "@upstash/redis": "^1.37.0",
     "chokidar": "^5.0.0",
     "clsx": "2.1.1",

@@ -1,4 +1,5 @@
 import type { DeliverableItem, DeliverableRow } from "@/app/api/deliverables/route";
+import { occurrenceKeys } from "@/lib/deliverable-merge";
 
 export interface CompletedDeliverable {
   row: DeliverableRow;
@@ -21,18 +22,18 @@ export function findNewlyCompleted(
     if (!row?.deliverables) continue;
     const prevRow = previousOverrides[row.id];
 
-    for (const item of row.deliverables) {
-      if (item.status !== "Completed") continue;
+    const prevItems = prevRow?.deliverables ?? [];
+    const prevKeys = occurrenceKeys(prevItems);
+    const keys = occurrenceKeys(row.deliverables);
 
-      const prevItem = item.id
-        ? prevRow?.deliverables.find((d) => d.id === item.id)
-        : prevRow?.deliverables.find((d) => d.label === item.label);
+    row.deliverables.forEach((item, i) => {
+      // completedAt is only set by completing in the app, so lines that were
+      // already Completed in the sheet never count as new.
+      if (item.status !== "Completed" || !item.completedAt) return;
 
-      const wasAlreadyCompleted = prevItem?.status === "Completed";
-      if (!wasAlreadyCompleted) {
-        found.push({ row, item });
-      }
-    }
+      const prevItem = prevItems[prevKeys.indexOf(keys[i])];
+      if (prevItem?.status !== "Completed") found.push({ row, item });
+    });
   }
 
   return found;

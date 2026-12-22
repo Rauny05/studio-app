@@ -19,11 +19,13 @@ export function UIStoreProvider({ children }: { children: React.ReactNode }) {
   const [darkMode, setDarkMode] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
-  // On mobile, start with sidebar collapsed so it doesn't overlay on first paint
-  useEffect(() => {
-    if (window.innerWidth < 768) {
-      setSidebarCollapsed(true);
-    }
+  // The sidebar stays the way it was left
+  useEffect(() => { setSidebarCollapsed(localStorage.getItem("studio-sidebar") === "collapsed"); }, []);
+  const toggleSidebar = useCallback(() => {
+    setSidebarCollapsed((v) => {
+      localStorage.setItem("studio-sidebar", v ? "open" : "collapsed");
+      return !v;
+    });
   }, []);
 
   // Persist dark mode
@@ -61,7 +63,7 @@ export function UIStoreProvider({ children }: { children: React.ReactNode }) {
     <UIContext.Provider
       value={{
         sidebarCollapsed,
-        toggleSidebar: () => setSidebarCollapsed((v) => !v),
+        toggleSidebar,
         setSidebarCollapsed,
         darkMode,
         toggleDarkMode,

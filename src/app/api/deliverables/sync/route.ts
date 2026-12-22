@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
+import { can, getApiUser } from "@/lib/api-user";
 import type { DeliverableRow } from "@/app/api/deliverables/route";
 
 const APPS_SCRIPT_URL = process.env.APPS_SCRIPT_URL ?? "";
 
 export async function POST(req: NextRequest) {
+  const user = await getApiUser(req);
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!can(user, ["deliverables"], "edit")) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const row: DeliverableRow = await req.json();
 
   if (!APPS_SCRIPT_URL) {

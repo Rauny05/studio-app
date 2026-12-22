@@ -1,12 +1,10 @@
 import { SignJWT, importPKCS8 } from "jose";
 import type { DeliverableItem, DeliverableRow } from "@/app/api/deliverables/route";
 import { findNewlyCompleted } from "@/lib/deliverable-diff";
+import { COPY_GID, SHEET_ID } from "@/lib/sheet-config";
 
-// Same sheet + tab the app reads from (src/app/api/deliverables/route.ts) —
-// the "copy" tab, never the master. Writing here mirrors what's already
-// read, so it can never touch a tab the app doesn't already depend on.
-const SHEET_ID = "1PImkkw3DEsbZ8Vaveqmc-nyPkP_xQhoAGfesPeE1_fY";
-const SHEET_GID = 1182035153;
+// Writes go to the COPY tab only. The master tab is read-only for the app.
+const SHEET_GID = COPY_GID;
 const SHEETS_API = "https://sheets.googleapis.com/v4/spreadsheets";
 const YELLOW = { red: 1, green: 0.92, blue: 0.23 };
 const FETCH_TIMEOUT_MS = 8000;
@@ -93,23 +91,40 @@ export async function markCompletedInSheet(row: DeliverableRow, item: Deliverabl
     const token = await getAccessToken(account);
     const title = await getTabTitle(token);
 
-    // Locate the row by PN number (column A) — same row order the CSV export uses.
-    const colARes = await fetch(rangeUrl(title, "A:A"), {
+    // Resolve PN / Deliverables columns by header so inserted columns don't break write-back.
+    const hdrRes = await fetch(rangeUrl(title, "1:1"), {
+      headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+    if (!hdrRes.ok) throw new Error(`Failed to read header row: ${hdrRes.status}`);
+    const hdr = (((await hdrRes.json()) as { values?: string[][] }).values?.[0] ?? []).map((h) =>
+      (h ?? "").replace(/\s+/g, " ").trim().toLowerCase(),
+    );
+    const letter = (i: number) => String.fromCharCode(65 + i); // sheet has < 26 columns
+    // Rows without a PN are found by brand; an empty PN would match any blank row.
+    const keyIdx = hdr.findIndex((h) => h.startsWith(row.pnNo ? "pn no" : "brand"));
+    const delIdx = hdr.findIndex((h) => h.startsWith("deliverables"));
+    if (keyIdx === -1 || delIdx === -1) throw new Error("Copy tab header row not recognised");
+    const pnCol = letter(keyIdx);
+    const delCol = letter(delIdx);
+    const wantedKey = (row.pnNo || row.brand).trim().toLowerCase();
+
+    const colARes = await fetch(rangeUrl(title, `${pnCol}:${pnCol}`), {
       headers: { Authorization: `Bearer ${token}` },
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
     if (!colARes.ok) throw new Error(`Failed to read column A: ${colARes.status}`);
     const colAData = (await colARes.json()) as { values?: string[][] };
     const values = colAData.values ?? [];
-    const rowIndex = values.findIndex((r) => (r[0] ?? "").trim() === row.pnNo.trim());
+    const rowIndex = values.findIndex((r) => (r[0] ?? "").trim().toLowerCase() === wantedKey);
     if (rowIndex === -1) {
-      console.error(`[sheets-write] Row not found for pnNo "${row.pnNo}", skipping`);
+      console.error(`[sheets-write] "${row.pnNo || row.brand}" not found in the copy tab, skipping`);
       return;
     }
     const sheetRow = rowIndex + 1; // 1-indexed A1 row number
 
     // Read the current deliverables cell (column C) and flip the matching line.
-    const cellRes = await fetch(rangeUrl(title, `C${sheetRow}`), {
+    const cellRes = await fetch(rangeUrl(title, `${delCol}${sheetRow}`), {
       headers: { Authorization: `Bearer ${token}` },
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
@@ -117,10 +132,15 @@ export async function markCompletedInSheet(row: DeliverableRow, item: Deliverabl
     const cellData = (await cellRes.json()) as { values?: string[][] };
     const currentText = cellData.values?.[0]?.[0] ?? "";
 
+    // Flip only this occurrence when the cell repeats the same line.
+    const wanted = item.label.trim().toLowerCase();
+    const position = row.deliverables.indexOf(item);
+    const occurrence = row.deliverables.slice(0, position).filter((d) => d.label.trim().toLowerCase() === wanted).length;
+    let seen = 0;
     let matched = false;
     const updatedLines = currentText.split("\n").map((line) => {
       const label = line.replace(/\s*-\s*(Pending|Completed)\s*$/i, "").trim();
-      if (label.toLowerCase() === item.label.trim().toLowerCase()) {
+      if (label.toLowerCase() === wanted && seen++ === occurrence) {
         matched = true;
         return `${label} - Completed`;
       }
@@ -131,7 +151,7 @@ export async function markCompletedInSheet(row: DeliverableRow, item: Deliverabl
       return;
     }
 
-    const updateRes = await fetch(`${rangeUrl(title, `C${sheetRow}`)}?valueInputOption=RAW`, {
+    const updateRes = await fetch(`${rangeUrl(title, `${delCol}${sheetRow}`)}?valueInputOption=RAW`, {
       method: "PUT",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({ values: [[updatedLines.join("\n")]] }),
@@ -152,7 +172,7 @@ export async function markCompletedInSheet(row: DeliverableRow, item: Deliverabl
                 startRowIndex: rowIndex,
                 endRowIndex: rowIndex + 1,
                 startColumnIndex: 0,
-                endColumnIndex: 10,
+                endColumnIndex: Math.max(11, hdr.length),
               },
               cell: { userEnteredFormat: { backgroundColor: YELLOW } },
               fields: "userEnteredFormat.backgroundColor",
@@ -175,5 +195,6 @@ export async function markNewlyCompletedInSheet(
   newOverrides: Record<string, DeliverableRow>
 ) {
   const completed = findNewlyCompleted(previousOverrides, newOverrides);
-  await Promise.allSettled(completed.map(({ row, item }) => markCompletedInSheet(row, item)));
+  // Sequential: items in the same row share one cell.
+  for (const { row, item } of completed) await markCompletedInSheet(row, item);
 }

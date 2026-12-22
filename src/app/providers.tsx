@@ -5,21 +5,8 @@ import { useEffect } from "react";
 
 function SplashScreen() {
   useEffect(() => {
-    // Dismiss splash after app is interactive (or 1.8s max)
-    const dismiss = () => {
-      const el = document.getElementById("pwa-splash");
-      if (el) el.classList.add("splash-hidden");
-    };
-
-    // Wait for fonts + first paint, then fade out
-    const timer = setTimeout(dismiss, 1200);
-
-    // Also dismiss immediately if already rendered (revisit)
-    if (document.readyState === "complete") {
-      clearTimeout(timer);
-      setTimeout(dismiss, 600);
-    }
-
+    // The app is usable as soon as this runs, so don't hold the splash over it.
+    const timer = setTimeout(() => document.getElementById("pwa-splash")?.classList.add("splash-hidden"), 150);
     return () => clearTimeout(timer);
   }, []);
 

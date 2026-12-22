@@ -5,13 +5,13 @@
  * If changed → sends push via ntfy.sh to all subscribed devices.
  */
 import { NextRequest, NextResponse } from "next/server";
+import { fetchMasterCsv } from "@/lib/sheet-source";
 
 const REDIS_URL = () => process.env.UPSTASH_REDIS_REST_URL!;
 const REDIS_TOKEN = () => process.env.UPSTASH_REDIS_REST_TOKEN!;
-const HASH_KEY = "studio:deliverables-hash";
-const ROWS_KEY = "studio:deliverables-rowcount";
-const SHEET_ID = "1PImkkw3DEsbZ8Vaveqmc-nyPkP_xQhoAGfesPeE1_fY";
-const SHEET_GID = "1182035153";
+// "-master": new keys, so switching tabs sets a baseline instead of alerting everyone.
+const HASH_KEY = "studio:deliverables-hash-master";
+const ROWS_KEY = "studio:deliverables-rowcount-master";
 
 async function redisGet(key: string): Promise<string | null> {
   const res = await fetch(`${REDIS_URL()}/get/${key}`, {
@@ -65,11 +65,9 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const sheetUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID}`;
-  const sheetRes = await fetch(sheetUrl, { cache: "no-store" });
-  if (!sheetRes.ok) return NextResponse.json({ error: "Sheet fetch failed" }, { status: 502 });
+  const csv = await fetchMasterCsv().catch(() => null);
+  if (csv === null) return NextResponse.json({ error: "Sheet fetch failed" }, { status: 502 });
 
-  const csv = await sheetRes.text();
   const rows = csv.split("\n").filter(Boolean);
   const currentHash = `${rows.length}:${csv.slice(0, 300)}`;
   const lastHash = await redisGet(HASH_KEY);

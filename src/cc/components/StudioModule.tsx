@@ -5,10 +5,10 @@ import { RefreshCw } from "lucide-react";
 import { useUI } from "./ui-store";
 import { Tip } from "./ui";
 
-/** Existing RM Studio modules (Deliverables, Projects, Scripts, Settings, Todos) run unchanged,
+/** Existing RM Studio modules (Deliverables, Projects, Scripts, Settings) run unchanged,
  *  same-origin, inside the Command Center shell. Their own sidebar is suppressed when framed
  *  (see AppShell), so the session, data stores and business logic are exactly the originals. */
-export const STUDIO_MODULES: Record<string, string> = { deliverables: "Deliverables", projects: "Projects", scripts: "Scripts", settings: "Settings", todos: "Todos", calendar: "Studio calendar", dashboard: "Studio overview", admin: "Admin" };
+export const STUDIO_MODULES: Record<string, string> = { deliverables: "Deliverables", projects: "Projects", scripts: "Scripts", settings: "Settings", dashboard: "Studio overview", admin: "Admin" };
 
 export function StudioModule({ path }: { path: string[] }) {
   const target = "/" + path.map(encodeURIComponent).join("/");

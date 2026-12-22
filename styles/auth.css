@@ -1,0 +1,12 @@
+/* Sign in and no-access screens. Buttons, fields and errors come from ui.css. */
+.auth-page { display: grid; place-items: center; min-height: 100dvh; padding: 24px; background: var(--app-bg); color: var(--app-text); font-family: var(--font-app), system-ui, sans-serif; font-size: var(--text-body); line-height: 1.45; -webkit-font-smoothing: antialiased; }
+.auth-card { display: flex; flex-direction: column; width: 100%; max-width: 340px; }
+.auth-logo { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 24px; border-radius: 10px; background: var(--app-text); color: var(--app-bg); font-size: 15px; font-weight: 700; }
+.auth-title { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
+.auth-subtitle { margin-top: 6px; color: var(--app-text-secondary); overflow-wrap: anywhere; }
+.auth-card .ui-error { margin-top: 20px; }
+.auth-passcode-form { display: flex; flex-direction: column; gap: 10px; margin-top: 28px; }
+.auth-passcode-form .ui-error { margin-top: 0; }
+.auth-passcode-form :is(.ui-btn, .ui-input) { height: 42px; font-size: var(--text-body); }
+.auth-actions { display: flex; gap: 8px; margin-top: 28px; }
+.auth-footer { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--app-border); font-size: var(--text-ui); color: var(--app-text-muted); }

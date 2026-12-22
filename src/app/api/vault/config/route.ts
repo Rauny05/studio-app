@@ -4,7 +4,10 @@ import { getVaultPath, setVaultPath, clearVaultPath, ensureDir, getProjectsDir }
 import { stopWatcher, ensureWatcher } from "@/lib/vault-watcher";
 
 export async function GET() {
-  return NextResponse.json({ vaultPath: getVaultPath() });
+  // On Vercel the configured folder doesn't exist. Reporting it made every page
+  // load request the vault and hold open a file-watch connection for nothing.
+  const vaultPath = getVaultPath();
+  return NextResponse.json({ vaultPath: vaultPath && fs.existsSync(vaultPath) ? vaultPath : null });
 }
 
 export async function POST(req: NextRequest) {

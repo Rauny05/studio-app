@@ -1,15 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, CalendarClock, CheckCheck, Clock, MoreHorizontal, Plus, Search, Trash2, X } from "lucide-react";
+import { CalendarClock, CheckCheck, Clock, MoreHorizontal, Plus, Search, Trash2, X } from "lucide-react";
 import { useShoots, usePrefs, useTasks } from "../store/stores";
 import { addDays, bucketOf, newTask, parseQuickCapture, plannedLoad, sortTasks, startOfWeek, type Recurrence, type Task } from "../lib/planner";
 import { fuzzyScore } from "../lib/fuzzy";
 import { CheckBox, Menu, Prio, Panel, fmtDay, toast } from "./ui";
 import { useDeliverables, useNow } from "./data";
-import { useTodoStore } from "@/store/todo-store";
 
 const VIEWS = [
   ["today", "Today"], ["upcoming", "Upcoming"], ["week", "This week"], ["overdue", "Overdue"], ["all", "All"],
@@ -196,14 +194,20 @@ export function TasksWorkspace({ initialView }: { initialView: View }) {
   );
 }
 
+/** Todos saved by the removed Todos page. The page is gone but its data stays in this browser, so keep it visible. */
 function LegacyTodos() {
-  const todos = useTodoStore((s) => s.todos);
-  useEffect(() => { void useTodoStore.persist.rehydrate(); }, []);
+  const [todos, setTodos] = useState<{ id: string; title: string; completed: boolean }[]>([]);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("studio-todos-v1") ?? "null")?.state?.todos;
+      if (Array.isArray(saved)) setTodos(saved);
+    } catch { /* unreadable saved data: show nothing */ }
+  }, []);
   const open = todos.filter((t) => !t.completed);
   if (!open.length) return null;
   return (
     <div>
-      <div className="cc-grp"><b>Legacy todos</b><span>{open.length}</span><span className="cc-spacer" /><Link href="/todos" className="cc-hs-link">Read-only · open Todos <ArrowRight /></Link></div>
+      <div className="cc-grp"><b>Legacy todos</b><span>{open.length}</span><span className="cc-spacer" /><span className="cc-muted">Read-only</span></div>
       {open.slice(0, 6).map((t) => <div key={t.id} className="cc-item"><span className="t cc-muted">{t.title}</span></div>)}
     </div>
   );

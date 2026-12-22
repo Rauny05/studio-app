@@ -2,7 +2,8 @@
 
 import { signIn } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { clearDeliverablesSnapshot } from "@/lib/deliverables-client";
 
 function SignInContent() {
   const params = useSearchParams();
@@ -17,6 +18,9 @@ function SignInContent() {
   const [passcode, setPasscode] = useState("");
   const [loading, setLoading] = useState(false);
   const [passcodeError, setPasscodeError] = useState("");
+
+  // Whoever signs in next must not see the last person's saved copy.
+  useEffect(clearDeliverablesSnapshot, []);
 
   async function handlePasscodeSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -40,13 +44,13 @@ function SignInContent() {
     <div className="auth-page">
       <div className="auth-card">
         <div className="auth-logo">
-          <span style={{ fontWeight: 900, fontSize: 18, letterSpacing: "-1px", lineHeight: 1 }}>RM</span>
+          RM
         </div>
-        <h1 className="auth-title">RM Studio</h1>
-        <p className="auth-subtitle">Sign in to access your workspace</p>
+        <h1 className="auth-title">Sign in to RM Studio</h1>
+        <p className="auth-subtitle">Campaigns, deliverables and scripts for RM Media</p>
 
         {error && (
-          <div className="auth-error">
+          <div className="ui-error" role="alert">
             {error === "AccessDenied"
               ? "Your account hasn't been granted access. Contact your admin."
               : "Something went wrong. Please try again."}
@@ -58,14 +62,14 @@ function SignInContent() {
             <button
               type="button"
               onClick={() => signIn("google", { callbackUrl })}
-              className="auth-passcode-btn"
+              className="ui-btn ui-btn-primary"
             >
-              Sign in with Google
+              Continue with Google
             </button>
             <button
               type="button"
               onClick={() => setMode("admin")}
-              className="auth-admin-google"
+              className="ui-btn ui-btn-quiet"
             >
               Admin access code
             </button>
@@ -76,32 +80,32 @@ function SignInContent() {
           <form onSubmit={handlePasscodeSubmit} className="auth-passcode-form">
             <input
               type="email"
-              placeholder="Admin email"
+              placeholder="Admin email" aria-label="Admin email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="auth-input"
+              className="ui-input"
               autoComplete="email"
             />
             <input
               type="password"
-              placeholder="Access code"
+              placeholder="Access code" aria-label="Access code"
               value={passcode}
               onChange={(e) => setPasscode(e.target.value)}
               required
-              className="auth-input"
+              className="ui-input"
               autoComplete="current-password"
             />
-            {passcodeError && <div className="auth-error">{passcodeError}</div>}
-            <button type="submit" className="auth-passcode-btn" disabled={loading}>
-              {loading ? "Signing in…" : "Sign In"}
+            {passcodeError && <div className="ui-error" role="alert">{passcodeError}</div>}
+            <button type="submit" className="ui-btn ui-btn-primary" disabled={loading}>
+              {loading ? "Signing in…" : "Sign in"}
             </button>
             <button
               type="button"
               onClick={() => setMode("google")}
-              className="auth-admin-google"
+              className="ui-btn ui-btn-quiet"
             >
-              ← Back
+              Back
             </button>
           </form>
         )}
