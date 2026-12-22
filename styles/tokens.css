@@ -36,6 +36,7 @@
   --ui-collab-tag: #ffd3c4;
   --ui-collab-ink: #6a2814;
   --ui-wash: 26%;
+  --ui-wash-end: 26%;
   --ui-wash-edge: 85%;
 
   /* Type */
@@ -60,7 +61,9 @@
   --app-shadow-lg: 0 2px 6px rgb(24 24 27 / 0.06), 0 18px 48px -12px rgb(24 24 27 / 0.24);
 
   /* Cards: lifted off the page with a lighter face, a lit top edge and a shadow */
+  --card-top: #ffffff;
   --card-bg: #ffffff;
+  --card-top-hover: #ffffff;
   --card-bg-hover: #ffffff;
   --card-edge: #d6d6dc;
   --card-shadow: 0 1px 2px rgb(24 24 27 / 0.07), 0 8px 18px -8px rgb(24 24 27 / 0.18);
@@ -93,14 +96,14 @@
 html[data-theme="dark"] {
   color-scheme: dark;
 
-  --app-bg: #101012;
-  --app-sidebar: #141416;
-  --app-surface: #19191c;
-  --app-elevated: #202024;
-  --app-hover: #1f1f23;
-  --app-active: #2a2a2f;
-  --app-border: #2c2c30;
-  --app-border-subtle: #242428;
+  --app-bg: #09090a;
+  --app-sidebar: #0e0e0f;
+  --app-surface: #161617;
+  --app-elevated: #1f1f21;
+  --app-hover: #1c1c1e;
+  --app-active: #2a2a2d;
+  --app-border: #29292c;
+  --app-border-subtle: #212123;
   --app-border-strong: #46464d;
   --app-overlay: rgb(6 6 8 / 0.62);
 
@@ -108,7 +111,7 @@ html[data-theme="dark"] {
   --app-text-secondary: #b0b0b8;
   --app-text-muted: #92929b;
   --app-accent: #f4f4f5;
-  --app-accent-fg: #101012;
+  --app-accent-fg: #09090a;
 
   --ui-idle: #a1a1aa;
   --ui-progress: #82aaff;
@@ -118,35 +121,38 @@ html[data-theme="dark"] {
 
   --ui-tbts-tag: #c9befa;
   --ui-collab-tag: #f8c3b2;
-  --ui-wash: 9%;
-  --ui-wash-edge: 34%;
+  --ui-wash: 11%;
+  --ui-wash-end: 0%;
+  --ui-wash-edge: 38%;
 
   --app-shadow-sm: none;
   --app-shadow-md: 0 8px 24px -8px rgb(0 0 0 / 0.5);
   --app-shadow-lg: 0 24px 64px -12px rgb(0 0 0 / 0.7);
 
-  --card-bg: #25252a;
-  --card-bg-hover: #2a2a30;
-  --card-edge: #3e3e46;
+  --card-top: #212123;
+  --card-bg: #161617;
+  --card-top-hover: #29292b;
+  --card-bg-hover: #1b1b1c;
+  --card-edge: #303033;
   --card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 1px 2px rgb(0 0 0 / 0.5), 0 10px 22px -8px rgb(0 0 0 / 0.7);
   --card-shadow-hover: inset 0 1px 0 rgb(255 255 255 / 0.09), 0 2px 4px rgb(0 0 0 / 0.5), 0 18px 34px -10px rgb(0 0 0 / 0.85);
 
-  --background: #101012;
+  --background: #09090a;
   --foreground: #f4f4f5;
-  --unfocused-border-color: #2c2c30;
+  --unfocused-border-color: #29292c;
   --focused-border-color: #92929b;
-  --button-disabled-color: #19191c;
+  --button-disabled-color: #161617;
   --geist-error: #ef7777;
   --subtitle: #92929b;
 }
 
 /* Parts inside a dark card step up with it, so marks, bars and rules stay visible. */
 html[data-theme="dark"] :is(.dl-card, .ui-card, .ui-overview) {
-  --app-text-muted: #a6a6af;
-  --app-elevated: #323239;
-  --app-hover: #2c2c32;
-  --app-active: #37373f;
-  --app-border: #3e3e46;
-  --app-border-subtle: #36363d;
-  --app-border-strong: #5a5a64;
+  --app-text-muted: #9c9ca3;
+  --app-elevated: #2a2a2c;
+  --app-hover: #252527;
+  --app-active: #313134;
+  --app-border: #303033;
+  --app-border-subtle: #29292c;
+  --app-border-strong: #505055;
 }

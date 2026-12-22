@@ -27,11 +27,11 @@
 :is(.dl-row, .dl-card)[data-hidden]:not(:has(.dl-menu[data-open])) { opacity: 0.6; }
 
 /* ── Deliverables: cards ────────────────────── */
-.dl-card { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 16px 16px 14px; border: 1px solid var(--card-edge); border-radius: var(--radius-lg); background: var(--card-bg); box-shadow: var(--card-shadow); transition: border-color var(--t-hover), background-color var(--t-hover), box-shadow var(--t-hover); }
+.dl-card { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 16px 16px 14px; border: 1px solid var(--card-edge); border-radius: var(--radius-lg); background: linear-gradient(var(--card-top), var(--card-bg)); box-shadow: var(--card-shadow); transition: border-color var(--t-hover), background-color var(--t-hover), box-shadow var(--t-hover); }
 .dl-card .dl-open::after { border-radius: 11px; }
 .dl-card[data-highlight="tbts"], .dl-row[data-highlight="tbts"] { --wash: var(--ui-tbts-tag); }
 .dl-card[data-highlight="collab"], .dl-row[data-highlight="collab"] { --wash: var(--ui-collab-tag); }
-.dl-card[data-highlight] { border-color: color-mix(in srgb, var(--wash) var(--ui-wash-edge), var(--card-edge)); background: color-mix(in srgb, var(--wash) var(--ui-wash), var(--card-bg)); }
+.dl-card[data-highlight] { border-color: color-mix(in srgb, var(--wash) var(--ui-wash-edge), var(--card-edge)); background: linear-gradient(color-mix(in srgb, var(--wash) var(--ui-wash), var(--card-top)), color-mix(in srgb, var(--wash) var(--ui-wash-end), var(--card-bg)) 75%); }
 .dl-card[data-selected], .dl-card[data-selected]:hover { border-color: var(--app-text); }
 .dl-card-head { display: flex; align-items: flex-start; gap: 11px; }
 .dl-card-head > div:nth-child(2) { flex: 1; min-width: 0; }
@@ -99,8 +99,9 @@
   .dl-row:hover { background: var(--app-hover); }
   .td-campaign:hover { background: color-mix(in srgb, var(--app-text) 5%, transparent); }
   .dl-row[data-highlight]:hover { background: color-mix(in srgb, var(--wash) calc(var(--ui-wash) + 6%), var(--app-bg)); }
-  .dl-card:hover { border-color: var(--app-border-strong); background: var(--card-bg-hover); box-shadow: var(--card-shadow-hover); }
-  .dl-card[data-highlight]:hover { border-color: var(--wash); background: color-mix(in srgb, var(--wash) calc(var(--ui-wash) + 4%), var(--card-bg)); }
+  .dl-card:not([data-highlight]):hover { --card-top: var(--card-top-hover); --card-bg: var(--card-bg-hover); }
+  .dl-card:hover { border-color: var(--app-border-strong); box-shadow: var(--card-shadow-hover); }
+  .dl-card[data-highlight]:hover { border-color: var(--wash); }
   .dl-menu > .ui-icon-btn { opacity: 0; transition: opacity var(--t-hover), background-color var(--t-hover); }
   :is(.dl-card, .dl-row):is(:hover, :focus-within) .dl-menu > .ui-icon-btn, .dl-menu[data-open] > .ui-icon-btn { opacity: 1; }
 }
