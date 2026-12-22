@@ -2,7 +2,8 @@
 
 import { signIn } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { clearDeliverablesSnapshot } from "@/lib/deliverables-client";
 
 function SignInContent() {
   const params = useSearchParams();
@@ -14,6 +15,9 @@ function SignInContent() {
   const [passcode, setPasscode] = useState("");
   const [loading, setLoading] = useState(false);
   const [passcodeError, setPasscodeError] = useState("");
+
+  // Whoever signs in next must not see the last person's saved copy.
+  useEffect(clearDeliverablesSnapshot, []);
 
   async function handlePasscodeSubmit(e: React.FormEvent) {
     e.preventDefault();

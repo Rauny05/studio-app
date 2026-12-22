@@ -1,10 +1,14 @@
 "use client";
 
-import { useState, useEffect, useMemo, useRef, useCallback, type CSSProperties } from "react";
+import { memo, useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import type { DeliverableRow, DeliverableItem, ActivityEntry } from "@/app/api/deliverables/route";
-import { mergeSheetRow } from "@/lib/deliverable-merge";
+import {
+  createDeliverable, deleteDeliverable, refreshDeliverables, saveDeliverable, setDeliverableHidden, useDeliverables,
+} from "@/lib/deliverables-client";
+import { MASTER_SHEET_URL } from "@/lib/sheet-config";
+import { VirtualCardGrid } from "@/components/deliverables/VirtualCardGrid";
 import { usePermission } from "@/hooks/use-permission";
 
 // ── Deliverable-type helpers ──────────────────────────────────────────────────
@@ -63,8 +67,6 @@ function fmtDate(iso: string): string {
 function stableId(rowId: string, idx: number): string {
   return `${rowId}-del-${idx}`;
 }
-
-const POLL_INTERVAL = 30_000;
 
 const STATUS_CONFIG = {
   pending:           { label: "Pending",          stripeColor: "#737373" },
@@ -428,7 +430,7 @@ export function DeliverableModal({
 }: {
   row: DeliverableRow;
   onClose: () => void;
-  onSave: (updated: DeliverableRow) => Promise<void>;
+  onSave: (base: DeliverableRow, updated: DeliverableRow) => Promise<void>;
   onDelete?: () => Promise<void>;
   hiddenFromApp?: boolean;
   onUnhide?: () => Promise<void>;
@@ -437,6 +439,13 @@ export function DeliverableModal({
   const isSheetRow = !row.id.startsWith("local-");
   const { data: session } = useSession();
   const userEmail = session?.user?.email ?? session?.user?.name ?? "unknown";
+
+  // The card as opened, or as last saved. Saves send only what differs from it.
+  const baseRef = useRef(row);
+  async function save(updated: DeliverableRow) {
+    await onSave(baseRef.current, updated);
+    baseRef.current = updated;
+  }
 
   const [local, setLocal] = useState<DeliverableRow>({
     ...row,
@@ -499,7 +508,7 @@ export function DeliverableModal({
   async function handleSaveLocal() {
     setSaveState("saving");
     try {
-      await onSave(local);
+      await save(local);
       setSaveState("ok");
       setTimeout(() => setSaveState("idle"), 1800);
     } catch {
@@ -515,7 +524,11 @@ export function DeliverableModal({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(local),
     })
-      .then((res) => res.json())
+      .then(async (res) => {
+        const json = await res.json();
+        if (!res.ok && !json.setup) throw new Error(`Sheet sync failed: ${res.status}`);
+        return json;
+      })
       .then((json) => {
         if (json.setup) { setSheetState("setup"); return; }
         setSheetState("ok");
@@ -551,7 +564,7 @@ export function DeliverableModal({
     setCompletionTarget(null);
     // Auto-save to Redis
     setSaveState("saving");
-    try { await onSave(updatedRow); setSaveState("ok"); setTimeout(() => setSaveState("idle"), 1800); }
+    try { await save(updatedRow); setSaveState("ok"); setTimeout(() => setSaveState("idle"), 1800); }
     catch { setSaveState("error"); setTimeout(() => setSaveState("idle"), 2000); }
   }
 
@@ -1139,19 +1152,20 @@ function IconCheck({ size = 10, stroke = 3.2 }: { size?: number; stroke?: number
   );
 }
 
-function DeliverableCard({
+const DeliverableCard = memo(function DeliverableCard({
   row,
   search,
   modified,
   isLocal = false,
-  onClick,
+  onOpen,
 }: {
   row: DeliverableRow;
   search: string;
   modified: boolean;
   isLocal?: boolean;
-  onClick: () => void;
+  onOpen: (id: string) => void;
 }) {
+  const onClick = () => onOpen(row.id);
   const status = STATUS_CONFIG[row.overallStatus];
   const lsKey = `dl-adv-rcvd-${row.id}`;
   const completedKey = `dl-completed-${row.id}`;
@@ -1374,7 +1388,7 @@ function DeliverableCard({
       </button>
     </article>
   );
-}
+});
 
 // ── Filter tabs ───────────────────────────────────────────────────────────────
 type FilterTab = "all" | "pending" | "in-progress" | "awaiting-payment" | "done";
@@ -1403,14 +1417,13 @@ export function DeliverablesView() {
   const permission = usePermission("deliverables");
   const canEdit = permission === "edit";
   const searchParams = useSearchParams();
-  const [data, setData] = useState<DeliverableRow[]>([]);
-  const [overrides, setOverrides] = useState<Record<string, DeliverableRow>>({});
-  const [localRows, setLocalRows] = useState<DeliverableRow[]>([]);
-  const [hiddenIds, setHiddenIds] = useState<string[]>([]);
+  const {
+    all, visible, overrides, localRows, hidden: hiddenIds, version, ready, syncing, error: loadError, lastFetched,
+  } = useDeliverables();
+  const loading = !ready && !loadError;
+  // With cards already on screen, a failed refresh isn't worth hiding them for.
+  const error = ready ? null : loadError;
   const [showHidden, setShowHidden] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [syncing, setSyncing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<FilterTab>("all");
   const [month, setMonth] = useState("all");
@@ -1432,7 +1445,6 @@ export function DeliverablesView() {
     try { const n = Number(localStorage.getItem("dl-cols")); return n === 3 || n === 5 || n === 6 ? n : 4; } catch { return 4; }
   });
   const moreRef = useRef<HTMLDivElement>(null);
-  const [lastFetched, setLastFetched] = useState<Date | null>(null);
   const [liveIndicator, setLiveIndicator] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
@@ -1444,76 +1456,21 @@ export function DeliverablesView() {
   }, [searchParams]);
   const [copyState, setCopyState] = useState<"idle" | "ok">("idle");
   const searchRef = useRef<HTMLInputElement>(null);
-  const prevDataRef = useRef<string>("");
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const lastVersion = useRef("");
 
-  // Merge overrides + localRows into data for display.
-  // goLiveDate always comes from the sheet — overrides never store it.
-  const displayData = useMemo(() => {
-    const mergeLocalRow = (row: DeliverableRow): DeliverableRow => {
-      const ov = overrides[row.id];
-      if (!ov) return row;
-      return { ...ov, goLiveDate: row.goLiveDate ?? ov.goLiveDate };
-    };
-    const sheetRows = data.map((row) => mergeSheetRow(row, overrides[row.id]));
-    const localWithOverrides = localRows.map(mergeLocalRow);
-    const all = [...localWithOverrides, ...sheetRows];
-    return showHidden ? all : all.filter((r) => !hiddenIds.includes(r.id));
-  }, [data, overrides, localRows, hiddenIds, showHidden]);
+  const displayData = showHidden ? all : visible;
+  const openCard = useCallback((id: string) => setSelectedId(id), []);
 
-  const load = useCallback(async (silent = false) => {
-    if (!silent) setLoading(true); else setSyncing(true);
-    setError(null);
-    try {
-      const [sheetRes, overridesEnv, localRowsEnv, hiddenEnv] = await Promise.all([
-        fetch("/api/deliverables", { cache: "no-store" }),
-        fetch("/api/sync/deliverable-overrides", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("/api/sync/deliverable-local-rows", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).catch(() => null),
-        fetch("/api/sync/deliverable-hidden", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).catch(() => null),
-      ]);
-      const json = await sheetRes.json();
-
-      if (!sheetRes.ok) {
-        if (json.error === "sheet_private") {
-          setError("sheet_private");
-        } else {
-          throw new Error(json.error ?? "Failed");
-        }
-        return;
-      }
-
-      const next: DeliverableRow[] = json.deliverables ?? [];
-      const nextStr = JSON.stringify(next);
-      if (silent && nextStr !== prevDataRef.current) {
-        setLiveIndicator(true);
-        setTimeout(() => setLiveIndicator(false), 2000);
-      }
-      prevDataRef.current = nextStr;
-      setData(next);
-
-      // Overlay server-side overrides so all users see the same saved state.
-      if (overridesEnv?.data && typeof overridesEnv.data === "object") {
-        setOverrides(overridesEnv.data as Record<string, DeliverableRow>);
-      }
-
-      // Load locally-created rows
-      if (Array.isArray(hiddenEnv?.data)) setHiddenIds(hiddenEnv.data as string[]);
-      if (Array.isArray(localRowsEnv?.data)) {
-        setLocalRows(localRowsEnv.data as DeliverableRow[]);
-      }
-
-      setLastFetched(new Date());
-    } catch {
-      if (!silent) setError("Could not load deliverables.");
-    } finally {
-      setLoading(false); setSyncing(false);
-    }
-  }, []);
-
-  useEffect(() => { load(); }, [load]);
+  // Flash the Live badge when a refresh brings something new.
   useEffect(() => {
-    const id = setInterval(() => load(true), POLL_INTERVAL);
-    return () => clearInterval(id);
-  }, [load]);
+    const changed = !!version && !!lastVersion.current && version !== lastVersion.current;
+    if (version) lastVersion.current = version;
+    if (!changed) return;
+    setLiveIndicator(true);
+    const t = setTimeout(() => setLiveIndicator(false), 2000);
+    return () => clearTimeout(t);
+  }, [version]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -1680,61 +1637,18 @@ export function DeliverablesView() {
 
   const selectedRow = selectedId ? (displayData.find((r) => r.id === selectedId) ?? null) : null;
 
-  async function handleSave(updated: DeliverableRow) {
-    // Never store goLiveDate in overrides — it belongs to the sheet only.
-    // This prevents stale override dates from blocking sheet updates.
-    const { goLiveDate: _strip, ...overrideSafe } = updated;
-    const toStore = overrideSafe as DeliverableRow;
-    const next = (prev: Record<string, DeliverableRow>) => ({ ...prev, [updated.id]: toStore });
-    setOverrides(next);
-    // Persist to Redis so all web app users see the updated state
-    const currentOverrides = { ...overrides, [updated.id]: toStore };
-    const res = await fetch("/api/sync/deliverable-overrides", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(currentOverrides),
-    });
-    if (!res.ok) throw new Error(`Save failed: ${res.status}`);
-  }
-
-  async function handleCreate(row: DeliverableRow) {
-    const next = [row, ...localRows];
-    setLocalRows(next);
-    await fetch("/api/sync/deliverable-local-rows", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(next),
-    });
-  }
-
-  // Sheet rows can't be deleted (sheet is the source of truth), so they're hidden
-  // for everyone via a shared id list and can be restored from "Show hidden".
-  async function setHidden(id: string, hide: boolean) {
-    const env = await fetch("/api/sync/deliverable-hidden", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).catch(() => null);
-    const current: string[] = Array.isArray(env?.data) ? env.data : hiddenIds;
-    const next = hide ? Array.from(new Set([...current, id])) : current.filter((x) => x !== id);
-    setHiddenIds(next);
+  async function toggleHidden(id: string, hide: boolean) {
     if (hide) setSelectedId(null);
-    await fetch("/api/sync/deliverable-hidden", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(next),
-    });
+    await setDeliverableHidden(id, hide);
   }
 
   async function handleDelete(id: string) {
-    const next = localRows.filter((r) => r.id !== id);
-    setLocalRows(next);
     setSelectedId(null);
-    await fetch("/api/sync/deliverable-local-rows", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(next),
-    });
+    await deleteDeliverable(id);
   }
 
   return (
-    <div className="dl-page dl-v2" style={{ flex: 1, overflowY: "auto", overflowX: "hidden" }}>
+    <div ref={scrollRef} className="dl-page dl-v2" style={{ flex: 1, overflowY: "auto", overflowX: "hidden" }}>
 
       {/* Page header */}
       <header className="dl2-header">
@@ -1749,7 +1663,7 @@ export function DeliverablesView() {
             {loading ? "Syncing from Google Sheets…" : (
               <>
                 <span><strong>{filtered.length}</strong> of {displayData.length} deliverables</span>
-                {lastFetched && <span className="dl2-sub-sep">Synced {lastFetched.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>}
+                {lastFetched && <span className="dl2-sub-sep">Synced {new Date(lastFetched).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>}
               </>
             )}
           </p>
@@ -1760,7 +1674,7 @@ export function DeliverablesView() {
               {showHidden ? "Hide hidden" : `Show hidden (${hiddenIds.length})`}
             </button>
           )}
-          <button type="button" className="dl2-btn" onClick={() => load(false)} disabled={loading || syncing}>
+          <button type="button" className="dl2-btn" onClick={() => refreshDeliverables({ fresh: true })} disabled={loading || syncing}>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"
               className={(loading || syncing) ? "dl2-spin" : undefined} aria-hidden="true">
               <polyline points="23 4 23 10 17 10" /><polyline points="1 20 1 14 7 14" />
@@ -2002,7 +1916,7 @@ export function DeliverablesView() {
                 <strong>&ldquo;Anyone with the link&rdquo; → Viewer</strong>, then refresh below.
               </p>
               <a
-                href={`https://docs.google.com/spreadsheets/d/1PImkkw3DEsbZ8Vaveqmc-nyPkP_xQhoAGfesPeE1_fY/edit#gid=1182035153`}
+                href={MASTER_SHEET_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="kanban-btn-secondary"
@@ -2015,14 +1929,14 @@ export function DeliverablesView() {
                 Open Google Sheet
               </a>
               <br />
-              <button className="kanban-btn-primary" onClick={() => load()} style={{ marginTop: 6 }}>
+              <button className="kanban-btn-primary" onClick={() => refreshDeliverables({ fresh: true })} style={{ marginTop: 6 }}>
                 Retry
               </button>
             </>
           ) : (
             <>
               <p>{error}</p>
-              <button className="kanban-btn-primary" onClick={() => load()}>Try again</button>
+              <button className="kanban-btn-primary" onClick={() => refreshDeliverables({ fresh: true })}>Try again</button>
             </>
           )}
         </div>
@@ -2044,25 +1958,29 @@ export function DeliverablesView() {
       )}
 
       {!loading && !error && filtered.length > 0 && (
-        <div className="dl2-grid" data-view={viewMode} data-cols={cols} style={{ "--dl-cols": cols } as CSSProperties}>
-          {sorted.map((row) => (
+        <VirtualCardGrid
+          items={sorted}
+          view={viewMode}
+          cols={cols}
+          scrollRef={scrollRef}
+          renderCard={(row) => (
             <DeliverableCard
               key={row.id}
               row={row}
               search={search}
               modified={!!overrides[row.id]}
               isLocal={row.id.startsWith("local-")}
-              onClick={() => setSelectedId(row.id)}
+              onOpen={openCard}
             />
-          ))}
-        </div>
+          )}
+        />
       )}
 
       {showCreate && (
         <CreateDeliverableModal
           allRows={displayData}
           onClose={() => setShowCreate(false)}
-          onCreate={handleCreate}
+          onCreate={createDeliverable}
         />
       )}
 
@@ -2070,10 +1988,10 @@ export function DeliverablesView() {
         <DeliverableModal
           row={selectedRow}
           onClose={() => setSelectedId(null)}
-          onSave={handleSave}
-          onDelete={selectedRow.id.startsWith("local-") ? () => handleDelete(selectedRow.id) : canEdit ? () => setHidden(selectedRow.id, true) : undefined}
+          onSave={saveDeliverable}
+          onDelete={selectedRow.id.startsWith("local-") ? () => handleDelete(selectedRow.id) : canEdit ? () => toggleHidden(selectedRow.id, true) : undefined}
           hiddenFromApp={hiddenIds.includes(selectedRow.id)}
-          onUnhide={() => setHidden(selectedRow.id, false)}
+          onUnhide={() => toggleHidden(selectedRow.id, false)}
           readOnly={!canEdit}
         />
       )}

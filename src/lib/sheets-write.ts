@@ -1,12 +1,10 @@
 import { SignJWT, importPKCS8 } from "jose";
 import type { DeliverableItem, DeliverableRow } from "@/app/api/deliverables/route";
 import { findNewlyCompleted } from "@/lib/deliverable-diff";
+import { COPY_GID, SHEET_ID } from "@/lib/sheet-config";
 
-// Same sheet + tab the app reads from (src/app/api/deliverables/route.ts) —
-// the "copy" tab, never the master. Writing here mirrors what's already
-// read, so it can never touch a tab the app doesn't already depend on.
-const SHEET_ID = "1PImkkw3DEsbZ8Vaveqmc-nyPkP_xQhoAGfesPeE1_fY";
-const SHEET_GID = 1182035153;
+// Writes go to the COPY tab only. The master tab is read-only for the app.
+const SHEET_GID = COPY_GID;
 const SHEETS_API = "https://sheets.googleapis.com/v4/spreadsheets";
 const YELLOW = { red: 1, green: 0.92, blue: 0.23 };
 const FETCH_TIMEOUT_MS = 8000;
@@ -103,12 +101,14 @@ export async function markCompletedInSheet(row: DeliverableRow, item: Deliverabl
       (h ?? "").replace(/\s+/g, " ").trim().toLowerCase(),
     );
     const letter = (i: number) => String.fromCharCode(65 + i); // sheet has < 26 columns
-    const pnIdx = Math.max(0, hdr.findIndex((h) => h.startsWith("pn no")));
-    const delIdx = Math.max(0, hdr.findIndex((h) => h.startsWith("deliverables")));
-    const pnCol = letter(pnIdx);
+    // Rows without a PN are found by brand; an empty PN would match any blank row.
+    const keyIdx = hdr.findIndex((h) => h.startsWith(row.pnNo ? "pn no" : "brand"));
+    const delIdx = hdr.findIndex((h) => h.startsWith("deliverables"));
+    if (keyIdx === -1 || delIdx === -1) throw new Error("Copy tab header row not recognised");
+    const pnCol = letter(keyIdx);
     const delCol = letter(delIdx);
+    const wantedKey = (row.pnNo || row.brand).trim().toLowerCase();
 
-    // Locate the row by PN number — same row order the CSV export uses.
     const colARes = await fetch(rangeUrl(title, `${pnCol}:${pnCol}`), {
       headers: { Authorization: `Bearer ${token}` },
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
@@ -116,9 +116,9 @@ export async function markCompletedInSheet(row: DeliverableRow, item: Deliverabl
     if (!colARes.ok) throw new Error(`Failed to read column A: ${colARes.status}`);
     const colAData = (await colARes.json()) as { values?: string[][] };
     const values = colAData.values ?? [];
-    const rowIndex = values.findIndex((r) => (r[0] ?? "").trim() === row.pnNo.trim());
+    const rowIndex = values.findIndex((r) => (r[0] ?? "").trim().toLowerCase() === wantedKey);
     if (rowIndex === -1) {
-      console.error(`[sheets-write] Row not found for pnNo "${row.pnNo}", skipping`);
+      console.error(`[sheets-write] "${row.pnNo || row.brand}" not found in the copy tab, skipping`);
       return;
     }
     const sheetRow = rowIndex + 1; // 1-indexed A1 row number

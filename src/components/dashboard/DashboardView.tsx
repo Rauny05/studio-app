@@ -6,7 +6,8 @@ import { useKanbanStore } from "@/store/kanban-store";
 import { DELIVERABLE_CONFIG, PRIORITY_CONFIG } from "@/components/kanban/tag-colors";
 import type { Card } from "@/types/kanban";
 import type { DeliverableRow } from "@/app/api/deliverables/route";
-import { mergeSheetRow } from "@/lib/deliverable-merge";
+import { saveDeliverable, useDeliverables } from "@/lib/deliverables-client";
+import { usePermission } from "@/hooks/use-permission";
 import { DeliverableModal } from "@/components/deliverables/DeliverablesView";
 import { useReelsStore } from "@/lib/reels-store";
 import {
@@ -177,15 +178,8 @@ const DL_STATUS = [
 ] as const;
 
 function DeliverablesSummary() {
-  const [rows, setRows] = useState<DeliverableRow[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetch("/api/deliverables", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((d) => { setRows(d.deliverables ?? []); setLoading(false); })
-      .catch(() => setLoading(false));
-  }, []);
+  const { visible: rows, ready, error } = useDeliverables();
+  const loading = !ready && !error;
 
   const counts = useMemo(() => {
     const c = { pending: 0, "in-progress": 0, "awaiting-payment": 0, done: 0 };
@@ -275,24 +269,10 @@ function DeliverablesSummary() {
 // ── Go Live Dates widget ──────────────────────────────────────────────────────
 
 function GoLiveDates() {
-  const [allRows, setAllRows] = useState<DeliverableRow[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { visible: allRows, ready, error } = useDeliverables();
+  const canEdit = usePermission("deliverables") === "edit";
+  const loading = !ready && !error;
   const [selectedId, setSelectedId] = useState<string | null>(null);
-
-  useEffect(() => {
-    Promise.all([
-      fetch("/api/deliverables", { cache: "no-store" }).then((r) => r.json()),
-      fetch("/api/sync/deliverable-overrides", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).catch(() => null),
-      fetch("/api/sync/deliverable-hidden", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).catch(() => null),
-    ]).then(([sheet, overridesEnv, hiddenEnv]) => {
-      const hidden: string[] = Array.isArray(hiddenEnv?.data) ? hiddenEnv.data : [];
-      const rows: DeliverableRow[] = (sheet.deliverables ?? []).filter((r: DeliverableRow) => !hidden.includes(r.id));
-      const overrides: Record<string, DeliverableRow> = overridesEnv?.data ?? {};
-      const merged = rows.map((r) => mergeSheetRow(r, overrides[r.id]));
-      setAllRows(merged);
-      setLoading(false);
-    }).catch(() => setLoading(false));
-  }, []);
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -305,18 +285,6 @@ function GoLiveDates() {
   const past     = entries.filter((e) => new Date(e.goLiveDate! + "T00:00:00") < today);
 
   const selectedRow = allRows.find((r) => r.id === selectedId) ?? null;
-
-  async function handleSave(updated: DeliverableRow) {
-    const overridesRes = await fetch("/api/sync/deliverable-overrides", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).catch(() => null);
-    const existing: Record<string, DeliverableRow> = overridesRes?.data ?? {};
-    const newOverrides = { ...existing, [updated.id]: updated };
-    await fetch("/api/sync/deliverable-overrides", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ overrides: newOverrides }),
-    });
-    setAllRows((prev) => prev.map((r) => r.id === updated.id ? { ...r, ...updated, goLiveDate: r.goLiveDate ?? updated.goLiveDate } : r));
-  }
 
   function renderCard(e: DeliverableRow, extra?: string) {
     const d = new Date(e.goLiveDate! + "T00:00:00");
@@ -391,8 +359,8 @@ function GoLiveDates() {
         <DeliverableModal
           row={selectedRow}
           onClose={() => setSelectedId(null)}
-          onSave={handleSave}
-          readOnly={false}
+          onSave={saveDeliverable}
+          readOnly={!canEdit}
         />
       )}
     </div>

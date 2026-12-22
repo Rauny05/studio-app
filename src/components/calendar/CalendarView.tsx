@@ -6,7 +6,7 @@ import { DELIVERABLE_CONFIG } from "@/components/kanban/tag-colors";
 import { CardModal } from "@/components/kanban/CardModal";
 import { useReelsStore } from "@/lib/reels-store";
 import type { Card, Board } from "@/types/kanban";
-import type { DeliverableRow } from "@/app/api/deliverables/route";
+import { useDeliverables } from "@/lib/deliverables-client";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -391,28 +391,14 @@ export function CalendarView() {
   const [isMobile, setIsMobile] = useState(false);
 
   // Go-live dates from deliverables sheet
-  const [goLiveMap, setGoLiveMap] = useState<Record<string, { brand: string }[]>>({});
-
-  useEffect(() => {
-    Promise.all([
-      fetch("/api/deliverables", { cache: "no-store" }).then((r) => r.json()),
-      fetch("/api/sync/deliverable-overrides", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).catch(() => null),
-      fetch("/api/sync/deliverable-hidden", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).catch(() => null),
-    ]).then(([sheet, overridesEnv, hiddenEnv]) => {
-      const hidden: string[] = Array.isArray(hiddenEnv?.data) ? hiddenEnv.data : [];
-      const rows: DeliverableRow[] = (sheet?.deliverables ?? []).filter((r: DeliverableRow) => !hidden.includes(r.id));
-      const overrides: Record<string, DeliverableRow> = overridesEnv?.data ?? {};
-      const map: Record<string, { brand: string }[]> = {};
-      rows.forEach((r) => {
-        const ov = overrides[r.id];
-        const date = r.goLiveDate ?? ov?.goLiveDate;
-        if (!date) return;
-        if (!map[date]) map[date] = [];
-        map[date].push({ brand: r.brand });
-      });
-      setGoLiveMap(map);
-    }).catch(() => {});
-  }, []);
+  const { visible: deliverables } = useDeliverables();
+  const goLiveMap = useMemo(() => {
+    const map: Record<string, { brand: string }[]> = {};
+    deliverables.forEach(({ goLiveDate, brand }) => {
+      if (goLiveDate) (map[goLiveDate] ??= []).push({ brand });
+    });
+    return map;
+  }, [deliverables]);
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 680px)");
