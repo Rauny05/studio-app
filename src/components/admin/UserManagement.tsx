@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { signOut } from "next-auth/react";
 import { Icon } from "@/components/ui/Icon";
 import { PageHeader, Section } from "@/components/ui/PageHeader";
-import type { AllowedUser } from "@/app/api/auth/[...nextauth]/route";
+import type { AllowedUser } from "@/lib/auth";
 
 /** Permission key and the page it opens. Scripts kept its old key, "projects". */
 const SECTIONS: [string, string][] = [

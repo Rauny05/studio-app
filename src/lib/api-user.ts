@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { getServerSession } from "next-auth";
-import { ADMIN_EMAIL, authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { ADMIN_EMAIL, authOptions } from "@/lib/auth";
 import { verifyMobileToken } from "@/lib/mobile-auth";
 import { loadUsers } from "@/lib/users-store";
 
