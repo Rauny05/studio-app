@@ -5,11 +5,10 @@ import { NextResponse } from "next/server";
 const ROUTE_PERMISSIONS: Record<string, string> = {
   "/dashboard":    "dashboard",
   "/projects":     "projects",
+  "/scripts":      "projects",
   "/deliverables": "deliverables",
-  "/calendar":     "calendar",
   "/settings":     "settings",
   "/admin":        "admin",
-  "/todos":        "todos",
 };
 
 export default withAuth(
@@ -62,9 +61,7 @@ export const config = {
     "/projects/:path*",
     "/scripts/:path*",
     "/deliverables/:path*",
-    "/calendar/:path*",
     "/settings/:path*",
     "/admin/:path*",
-    "/todos/:path*",
   ],
 };

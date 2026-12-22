@@ -30,6 +30,17 @@ function uid() {
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 }
 
+/** Swaps with the next open video of the same priority, which is the one shown beside it. */
+function swapWithNeighbour(videos: PriorityVideo[], id: string, step: 1 | -1): PriorityVideo[] {
+  const from = videos.findIndex((v) => v.id === id);
+  let to = from + step;
+  while (videos[to] && (videos[to].completed || videos[to].priority !== videos[from].priority)) to += step;
+  if (from === -1 || !videos[to]) return videos;
+  const next = [...videos];
+  [next[from], next[to]] = [next[to], next[from]];
+  return next;
+}
+
 export const usePriorityVideosStore = create<PriorityVideosStore>()(
   persist(
     (set) => ({
@@ -56,23 +67,8 @@ export const usePriorityVideosStore = create<PriorityVideosStore>()(
           videos: s.videos.map((v) => (v.id === id ? { ...v, completed: !v.completed } : v)),
         })),
 
-      moveUp: (id) =>
-        set((s) => {
-          const idx = s.videos.findIndex((v) => v.id === id);
-          if (idx <= 0) return s;
-          const arr = [...s.videos];
-          [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
-          return { videos: arr };
-        }),
-
-      moveDown: (id) =>
-        set((s) => {
-          const idx = s.videos.findIndex((v) => v.id === id);
-          if (idx < 0 || idx >= s.videos.length - 1) return s;
-          const arr = [...s.videos];
-          [arr[idx], arr[idx + 1]] = [arr[idx + 1], arr[idx]];
-          return { videos: arr };
-        }),
+      moveUp: (id) => set((s) => ({ videos: swapWithNeighbour(s.videos, id, -1) })),
+      moveDown: (id) => set((s) => ({ videos: swapWithNeighbour(s.videos, id, 1) })),
     }),
     { name: "studio-priority-videos-v1", skipHydration: true }
   )

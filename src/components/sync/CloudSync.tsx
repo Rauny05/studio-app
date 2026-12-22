@@ -3,7 +3,6 @@
 /** Invisible component that keeps the local stores and the cloud in step. */
 import { useEffect } from "react";
 import { useKanbanStore } from "@/store/kanban-store";
-import { useTodoStore } from "@/store/todo-store";
 import { usePriorityVideosStore } from "@/store/priority-videos-store";
 import { useCashStore } from "@/store/cash-store";
 import { reelsStore, type ReelsData } from "@/lib/reels-store";
@@ -14,7 +13,6 @@ const POLL_MS = 30_000;
 const KEEPALIVE_LIMIT = 60_000;
 
 type Kanban = Pick<ReturnType<typeof useKanbanStore.getState>, "boards" | "columns" | "cards">;
-type Todos = Pick<ReturnType<typeof useTodoStore.getState>, "todos">;
 type Videos = Pick<ReturnType<typeof usePriorityVideosStore.getState>, "videos">;
 type Cash = Pick<ReturnType<typeof useCashStore.getState>, "transactions" | "categories">;
 
@@ -28,12 +26,6 @@ const CHANNELS: Channel[] = [
     },
     subscribe: (l) => useKanbanStore.subscribe(l),
     isEmpty: (data) => !(data as Kanban).boards.length && !Object.keys((data as Kanban).cards).length,
-  },
-  {
-    key: "todos",
-    read: () => ({ todos: useTodoStore.getState().todos }),
-    apply: (data) => { const { todos } = data as Todos; if (todos) useTodoStore.setState({ todos }); },
-    subscribe: (l) => useTodoStore.subscribe(l),
   },
   {
     key: "reels",
@@ -83,7 +75,6 @@ export function CloudSync({ only }: { only?: string }) {
   useEffect(() => {
     // Show what this device has first; the cloud copy follows.
     useKanbanStore.persist.rehydrate();
-    useTodoStore.persist.rehydrate();
     usePriorityVideosStore.persist.rehydrate();
     useCashStore.persist.rehydrate();
     reelsStore.load();

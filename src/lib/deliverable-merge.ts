@@ -94,7 +94,7 @@ export function mergeAll(rows: DeliverableRow[], overrides: Overrides, localRows
   );
   const local = localRows.map((row) => {
     const ov = overrides[row.id];
-    return ov ? { ...ov, goLiveDate: row.goLiveDate ?? ov.goLiveDate } : row;
+    return ov ? { ...ov, goLiveDate: ov.goLiveDate ?? row.goLiveDate } : row;
   });
   const sheet = rows.map((row) =>
     mergeSheetRow(row, overrides[row.id] ?? (row.pnNo ? undefined : legacyByBrand.get(row.brand))),
@@ -142,6 +142,7 @@ export function applyRowEdit(current: DeliverableRow, base: DeliverableRow, next
   if (log.length || added.length) row.activityLog = [...log, ...added];
   row.overallStatus = computeOverallStatus(deliverables, row.payment100);
   // The go-live date belongs to the sheet. A stored copy would go stale.
-  delete row.goLiveDate;
+  // Cards made in the app have no sheet row, so theirs is kept.
+  if (!row.id.startsWith("local-")) delete row.goLiveDate;
   return row;
 }

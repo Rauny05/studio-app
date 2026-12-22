@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { useKanbanStore } from "@/store/kanban-store";
 import { useKeyboardShortcut } from "@/hooks/useKeyboardShortcut";
 
-export function QuickAdd() {
+export function QuickAdd({ showButton }: { showButton: boolean }) {
   const { columns, boards, addCard } = useKanbanStore();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
@@ -63,7 +63,7 @@ export function QuickAdd() {
   return (
     <>
       {/* Floating button */}
-      <button
+      {showButton && <button
         className="quick-add-fab"
         onClick={() => setOpen(true)}
         title="Quick add card (N)"
@@ -74,7 +74,7 @@ export function QuickAdd() {
           <line x1="5" y1="12" x2="19" y2="12" />
         </svg>
         <span className="quick-add-fab-label">Add card</span>
-      </button>
+      </button>}
 
       {/* Popover */}
       {open && (

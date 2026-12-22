@@ -1,12 +1,13 @@
 "use client";
 import { ConnectVault } from "@/components/vault/ConnectVault";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { usePush } from "@/hooks/use-push";
 import { useSession } from "next-auth/react";
 import { useState, useEffect, useCallback } from "react";
 import type { Reminder } from "@/app/api/reminders/route";
 import type { DeliverableRow } from "@/app/api/deliverables/route";
 
-// ─── Push Notifications ──────────────────────────────────────────────────────
+// ─── Go-live reminders ──────────────────────────────────────────────────────
 
 function PushNotificationsSection() {
   const { state, subscribe, unsubscribe } = usePush();
@@ -46,11 +47,11 @@ function PushNotificationsSection() {
   }
 
   return (
-    <section style={{ marginBottom: 32 }}>
-      <h3 style={{ fontSize: 14, fontWeight: 600, color: "var(--app-text)", margin: "0 0 6px", letterSpacing: "-0.01em" }}>
-        Push Notifications
-      </h3>
-      <p style={{ fontSize: 13, color: "var(--app-text-muted)", margin: "0 0 14px", lineHeight: 1.5 }}>
+    <section className="ui-card">
+      <h2>
+        Go-live reminders
+      </h2>
+      <p>
         Get reminded at <strong>8:00 AM</strong> when a campaign is going live today or tomorrow.
       </p>
 
@@ -58,8 +59,7 @@ function PushNotificationsSection() {
         {state === "unsupported" && (
           <div style={{ width: "100%" }}>
             <p style={{ fontSize: 13, color: "#f59e0b", margin: "0 0 16px", lineHeight: 1.5, display: "flex", alignItems: "flex-start", gap: 6 }}>
-              <span>⚠️</span>
-              <span>Brave and Chrome on iOS don&apos;t support Web Push — Apple only allows it in Safari. Use one of the options below to still get reminders.</span>
+                            <span>Brave and Chrome on iOS don&apos;t support Web Push — Apple only allows it in Safari. Use one of the options below to still get reminders.</span>
             </p>
             <div style={{ background: "var(--app-surface)", border: "1px solid var(--app-border)", borderRadius: 10, padding: "14px 16px", marginBottom: 10 }}>
               <p style={{ fontSize: 13, fontWeight: 600, color: "var(--app-text)", margin: "0 0 4px" }}>
@@ -69,11 +69,11 @@ function PushNotificationsSection() {
                 Install the free ntfy app, then subscribe to your private channel to receive go-live reminders on any browser or device.
               </p>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener noreferrer" className="kanban-btn-primary" style={{ fontSize: 12, textDecoration: "none" }}>
+                <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener noreferrer" className="ui-btn ui-btn-primary" style={{ fontSize: 12, textDecoration: "none" }}>
                   Get ntfy on App Store ↗
                 </a>
                 {ntfyTopic && (
-                  <a href={`https://ntfy.sh/${ntfyTopic}`} target="_blank" rel="noopener noreferrer" className="kanban-btn-secondary" style={{ fontSize: 12, textDecoration: "none" }}>
+                  <a href={`https://ntfy.sh/${ntfyTopic}`} target="_blank" rel="noopener noreferrer" className="ui-btn" style={{ fontSize: 12, textDecoration: "none" }}>
                     Subscribe to channel ↗
                   </a>
                 )}
@@ -87,7 +87,7 @@ function PushNotificationsSection() {
               <p style={{ fontSize: 12, color: "var(--app-text-muted)", margin: "0 0 10px", lineHeight: 1.6 }}>
                 Open this app in Safari → tap the Share icon → <strong style={{ color: "var(--app-text)" }}>Add to Home Screen</strong>. Launch from your home screen and enable notifications from Settings above.
               </p>
-              <a href={typeof window !== "undefined" ? window.location.origin : "#"} target="_blank" rel="noopener noreferrer" className="kanban-btn-secondary" style={{ fontSize: 12, textDecoration: "none" }}>
+              <a href={typeof window !== "undefined" ? window.location.origin : "#"} target="_blank" rel="noopener noreferrer" className="ui-btn" style={{ fontSize: 12, textDecoration: "none" }}>
                 Open in Safari ↗
               </a>
             </div>
@@ -97,17 +97,17 @@ function PushNotificationsSection() {
           <span style={{ fontSize: 13, color: "#ef4444" }}>Notifications blocked — allow them in browser settings.</span>
         )}
         {(state === "unsubscribed" || state === "loading") && (
-          <button className="kanban-btn-primary" onClick={subscribe} disabled={state === "loading"} style={{ fontSize: 13 }}>
+          <button className="ui-btn ui-btn-primary" onClick={subscribe} disabled={state === "loading"} style={{ fontSize: 13 }}>
             {state === "loading" ? "Loading…" : "Enable notifications"}
           </button>
         )}
         {state === "subscribed" && (
           <>
-            <span style={{ fontSize: 13, color: "#22c55e", fontWeight: 600 }}>✓ Notifications enabled</span>
-            <button className="kanban-btn-secondary" onClick={sendTest} disabled={testing} style={{ fontSize: 13 }}>
-              {testing ? "Sending…" : testResult === "ok" ? "✓ Sent!" : testResult === "error" ? "Failed" : "Send test notification"}
+            <span style={{ fontSize: 13, color: "#22c55e", fontWeight: 600 }}>Notifications are on</span>
+            <button className="ui-btn" onClick={sendTest} disabled={testing} style={{ fontSize: 13 }}>
+              {testing ? "Sending…" : testResult === "ok" ? "Sent" : testResult === "error" ? "Failed" : "Send test notification"}
             </button>
-            <button className="kanban-btn-secondary" onClick={unsubscribe} style={{ fontSize: 13, color: "var(--app-text-muted)" }}>
+            <button className="ui-btn" onClick={unsubscribe} style={{ fontSize: 13, color: "var(--app-text-muted)" }}>
               Disable
             </button>
           </>
@@ -117,7 +117,7 @@ function PushNotificationsSection() {
       {state === "subscribed" && (
         <p style={{ fontSize: 12, color: "var(--app-text-muted)", marginTop: 10, lineHeight: 1.5 }}>
           Reminders fire daily at 8:00 AM IST for campaigns with a go-live date set.
-          Set dates by opening any deliverable card → <em>Go-live date</em> field.
+          Dates come from the Google Sheet.
         </p>
       )}
     </section>
@@ -206,29 +206,29 @@ function RemindersSection() {
   }
 
   return (
-    <section style={{ marginBottom: 32 }}>
-      <h3 style={{ fontSize: 14, fontWeight: 600, color: "var(--app-text)", margin: "0 0 4px", letterSpacing: "-0.01em" }}>
+    <section className="ui-card">
+      <h2>
         Reminders
-      </h3>
-      <p style={{ fontSize: 13, color: "var(--app-text-muted)", margin: "0 0 16px", lineHeight: 1.5 }}>
+      </h2>
+      <p>
         Set custom reminders for any deliverable. Notifications fire within 15 minutes of the set time.
       </p>
 
       {/* Add reminder form */}
       <div style={{ background: "var(--app-surface)", border: "1px solid var(--app-border)", borderRadius: 10, padding: "14px 16px", marginBottom: 16 }}>
-        <p style={{ fontSize: 12, fontWeight: 600, color: "var(--app-text-muted)", margin: "0 0 10px", textTransform: "uppercase", letterSpacing: "0.04em" }}>
-          New Reminder
+        <p style={{ fontSize: 12, fontWeight: 600, color: "var(--app-text-muted)", margin: "0 0 10px" }}>
+          New reminder
         </p>
 
         {/* Deliverable picker */}
         <div style={{ marginBottom: 10 }}>
           <label style={{ fontSize: 12, color: "var(--app-text-muted)", display: "block", marginBottom: 4 }}>Deliverable (optional)</label>
           <select
-            className="settings-reminder-select"
+            className="ui-input"
             value={selectedId}
             onChange={(e) => setSelectedId(e.target.value)}
           >
-            <option value="">— General reminder —</option>
+            <option value="">General reminder</option>
             {deliverables.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.brand} {d.pnNo ? `(${d.pnNo})` : ""}
@@ -243,7 +243,7 @@ function RemindersSection() {
             <label style={{ fontSize: 12, color: "var(--app-text-muted)", display: "block", marginBottom: 4 }}>Date</label>
             <input
               type="date"
-              className="settings-reminder-input"
+              className="ui-input"
               value={date}
               onChange={(e) => setDate(e.target.value)}
             />
@@ -252,7 +252,7 @@ function RemindersSection() {
             <label style={{ fontSize: 12, color: "var(--app-text-muted)", display: "block", marginBottom: 4 }}>Time (IST)</label>
             <input
               type="time"
-              className="settings-reminder-input"
+              className="ui-input"
               value={time}
               onChange={(e) => setTime(e.target.value)}
             />
@@ -260,12 +260,12 @@ function RemindersSection() {
         </div>
 
         <button
-          className="kanban-btn-primary"
+          className="ui-btn ui-btn-primary"
           onClick={addReminder}
           disabled={saving || !date || !time}
           style={{ fontSize: 13 }}
         >
-          {saving ? "Saving…" : "+ Add Reminder"}
+          {saving ? "Saving…" : "Add reminder"}
         </button>
       </div>
 
@@ -292,7 +292,7 @@ function RemindersSection() {
               </div>
               <button
                 onClick={() => deleteReminder(r.id)}
-                className="settings-reminder-del"
+                className="ui-icon-btn"
                 aria-label="Delete reminder"
               >
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -320,20 +320,18 @@ export default function SettingsPage() {
   const isAdmin = status === "authenticated" && session?.user?.role === "admin";
 
   return (
-    <div style={{ maxWidth: 640, padding: "0 0 40px" }}>
-      <h2 style={{ fontSize: 22, fontWeight: 600, letterSpacing: "-0.03em", margin: "0 0 24px", color: "var(--app-text)" }}>
-        Settings
-      </h2>
+    <div className="ui-page ui-page-narrow">
+      <PageHeader title="Settings" />
 
       <PushNotificationsSection />
 
       {isAdmin && <RemindersSection />}
 
-      <section style={{ marginBottom: 32 }}>
-        <h3 style={{ fontSize: 14, fontWeight: 600, color: "var(--app-text)", margin: "0 0 6px", letterSpacing: "-0.01em" }}>
-          Obsidian Vault
-        </h3>
-        <p style={{ fontSize: 13, color: "var(--app-text-muted)", margin: "0 0 14px", lineHeight: 1.5 }}>
+      <section className="ui-card">
+        <h2>
+          Obsidian vault
+        </h2>
+        <p>
           Connect your local Obsidian vault to sync all cards as markdown files.
           Cards will be written to{" "}
           <code style={{ fontSize: 12, background: "var(--app-surface)", padding: "1px 5px", borderRadius: 4, border: "1px solid var(--app-border)" }}>

@@ -40,6 +40,8 @@ export interface DeliverableRow {
   goLiveDate?: string;       // YYYY-MM-DD
   campaignStatus?: "open" | "closed"; // sheet "Status" column
   activityLog?: ActivityEntry[];
+  /** Set in the app, separate from the sheet's payment columns. */
+  advanceReceived?: boolean;
 }
 
 /** Sheet rows only, with no saved app state. Used by the phone apps and Settings. */

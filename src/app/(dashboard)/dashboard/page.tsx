@@ -1,5 +1,7 @@
-import { DashboardView } from "@/components/dashboard/DashboardView";
+import { TodayView } from "@/components/today/TodayView";
 
-export default function DashboardPage() {
-  return <DashboardView />;
+export const metadata = { title: "Today" };
+
+export default function TodayPage() {
+  return <TodayView />;
 }

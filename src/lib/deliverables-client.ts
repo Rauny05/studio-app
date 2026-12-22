@@ -89,18 +89,25 @@ export async function refreshDeliverables({ fresh = false } = {}) {
   }
 }
 
+/** Saves go out one at a time, so a slow first save can't land on top of a later one. */
+let queue: Promise<unknown> = Promise.resolve();
+
 async function mutate<T extends Partial<Data>>(body: object, optimistic: Partial<Data>, undo: () => Partial<Data>, apply: (json: any) => T) { // eslint-disable-line @typescript-eslint/no-explicit-any
   edits++; saving++;
   set(optimistic);
   try {
-    const res = await fetch(ENDPOINT, {
+    const request = queue.then(() => fetch(ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
-    });
+    }));
+    queue = request.catch(() => undefined);
+    const res = await request;
     if (!res.ok) throw new Error(`Save failed: ${res.status}`);
+    const json = await res.json();
+    // With another save waiting, this answer doesn't include it yet: keep what's on screen.
     // The version no longer matches this data, so the next check fetches in full.
-    set({ ...apply(await res.json()), version: "" });
+    set({ ...(saving === 1 ? apply(json) : {}), version: "" });
     saveSnapshot();
   } catch (err) {
     set(undo());

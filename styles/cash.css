@@ -1,0 +1,26 @@
+.cash-modal-enter {
+  animation: cashModalSlide 220ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.cash-toast-enter {
+  animation: cashToastIn 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Hide number input spinners */
+
+.cash-amount-input::-webkit-outer-spin-button,
+.cash-amount-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.cash-amount-input[type=number] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Hide scrollbar utility */
+
+.cash-no-scrollbar::-webkit-scrollbar { display: none; }
+
+.cash-no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

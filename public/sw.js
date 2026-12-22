@@ -1,7 +1,7 @@
 // RM Studio Service Worker v2
 // Strategy: cache-first for static assets, network-first for pages, offline fallback
 
-const CACHE_VERSION = "v2";
+const CACHE_VERSION = "v3";
 const STATIC_CACHE  = `rm-static-${CACHE_VERSION}`;
 const PAGE_CACHE    = `rm-pages-${CACHE_VERSION}`;
 const IMAGE_CACHE   = `rm-images-${CACHE_VERSION}`;
@@ -11,7 +11,6 @@ const PRECACHE_PAGES = [
   "/dashboard",
   "/projects",
   "/deliverables",
-  "/calendar",
   "/settings",
   "/offline.html",
 ];

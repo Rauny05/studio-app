@@ -1,13 +1,16 @@
 import type { Metadata, Viewport } from "next";
+import { Geist } from "next/font/google";
 import "../../styles/global.css";
 import { Providers } from "./providers";
+
+const font = Geist({ subsets: ["latin"], variable: "--font-app" });
 
 export const metadata: Metadata = {
   title: {
     default: "RM Studio",
     template: "%s | RM Studio",
   },
-  description: "Content creator workspace — kanban, deliverables, reels, calendar, dashboard",
+  description: "Campaign deliverables, reels and scripts for RM Media",
   manifest: "/manifest.json",
   applicationName: "RM Studio",
   appleWebApp: {
@@ -48,8 +51,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={font.variable} suppressHydrationWarning>
       <head>
+        {/* Set the theme before the first paint, so dark mode never flashes white. */}
+        <script dangerouslySetInnerHTML={{ __html: `try{var s=localStorage.getItem("studio-dark-mode");document.documentElement.dataset.theme=(s?s==="true":matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}catch(e){}` }} />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
         <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
