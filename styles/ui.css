@@ -190,14 +190,16 @@ div.ui-empty { display: flex; flex-direction: column; align-items: center; gap: 
 @keyframes ui-pop { from { opacity: 0; transform: translateY(-4px); } }
 
 .ui-dialog { position: fixed; padding: 0; border: 1px solid var(--app-border); background: var(--app-surface); color: var(--app-text); box-shadow: var(--app-shadow-lg); overflow: hidden; }
+/* Sized with flex, not height: 100%: in Safari a percentage of an auto-height dialog is zero. */
+.ui-dialog[open] { display: flex; }
 .ui-dialog::backdrop { background: rgba(8, 8, 10, 0.5); animation: ui-fade 200ms; }
 .ui-dialog-modal { width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; border-radius: 16px; animation: ui-pop 200ms var(--ui-ease); }
 .ui-dialog-panel { width: min(620px, calc(100vw - 48px)); max-height: calc(100dvh - 64px); margin: auto; border-radius: 20px; animation: ui-rise 240ms var(--ui-ease); }
-.ui-dialog-inner { display: flex; flex-direction: column; height: 100%; max-height: inherit; }
+.ui-dialog-inner { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
 .ui-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 16px 16px 24px; }
 .ui-dialog-title { min-width: 0; }
 .ui-dialog-title h2 { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; overflow-wrap: anywhere; }
-.ui-dialog-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 24px 24px; }
+.ui-dialog-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 24px 24px; }
 .ui-dialog-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 24px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--app-border); }
 @keyframes ui-rise { from { transform: translateY(12px) scale(0.98); opacity: 0; } }
 @keyframes ui-fade { from { opacity: 0; } }

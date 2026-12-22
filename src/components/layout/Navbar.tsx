@@ -11,7 +11,6 @@ import { canSee, SETTINGS, TEAM } from "./nav";
 
 function AccountMenu() {
   const { data: session } = useSession();
-  const { darkMode, toggleDarkMode } = useUIStore();
   const { state: push, subscribe, unsubscribe } = usePush();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -35,9 +34,6 @@ function AccountMenu() {
       {open && (
         <div className="ui-menu">
           <div className="ui-menu-user"><strong>{user?.name ?? "You"}</strong><span>{user?.email}</span></div>
-          <button type="button" onClick={toggleDarkMode}>
-            <Icon name={darkMode ? "sun" : "moon"} />{darkMode ? "Light mode" : "Dark mode"}
-          </button>
           {push !== "unsupported" && (
             <button type="button" disabled={push === "loading" || push === "denied"}
               onClick={() => (push === "subscribed" ? unsubscribe() : subscribe())}>
@@ -55,7 +51,8 @@ function AccountMenu() {
 }
 
 export function Navbar() {
-  const { setSearchOpen } = useUIStore();
+  const { setSearchOpen, darkMode, toggleDarkMode } = useUIStore();
+  const themeLabel = darkMode ? "Switch to light mode" : "Switch to dark mode";
   return (
     <div className="ui-topbar">
       <span className="ui-topbar-brand">RM Studio</span>
@@ -63,6 +60,9 @@ export function Navbar() {
         <Icon name="search" /><span>Search everything</span><kbd>⌘K</kbd>
       </button>
       <SyncIndicator />
+      <button type="button" className="ui-icon-btn" onClick={toggleDarkMode} aria-label={themeLabel} title={themeLabel}>
+        <Icon name={darkMode ? "sun" : "moon"} size={18} />
+      </button>
       <AccountMenu />
     </div>
   );
