@@ -1,7 +1,7 @@
-import { memo, type CSSProperties } from "react";
+import { memo } from "react";
 import type { DeliverableRow } from "@/app/api/deliverables/route";
 import { Icon } from "@/components/ui/Icon";
-import { brandHue, formatDay, dateStr, isCollab, isTbts, PAYMENT_LABEL, pendingLines } from "@/lib/deliverable-view";
+import { formatDay, dateStr, isCollab, isTbts, PAYMENT_LABEL, pendingLines } from "@/lib/deliverable-view";
 import { CampaignState, StatusLabel, Tags } from "./DeliverablePanel";
 
 interface Props { row: DeliverableRow; hidden: boolean; onOpen: (id: string) => void }
@@ -20,9 +20,9 @@ function facts(row: DeliverableRow) {
   };
 }
 
-/** Brand initial on a colour that stays the same for every campaign of that brand. */
+/** Brand initial. */
 function BrandMark({ brand }: { brand: string }) {
-  return <span className="dl-mark" style={{ "--hue": brandHue(brand) } as CSSProperties} aria-hidden="true">{brand.replace(/^[\s"'“‘(\[#]+/, "").charAt(0).toUpperCase() || "?"}</span>;
+  return <span className="dl-mark" aria-hidden="true">{brand.replace(/^[\s"'“‘(\[#]+/, "").charAt(0).toUpperCase() || "?"}</span>;
 }
 
 /** One line of the list. */
