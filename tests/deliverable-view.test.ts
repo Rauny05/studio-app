@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { DeliverableRow } from "../src/app/api/deliverables/route.ts";
-import { applyFilters, completionEmail, formatDay, goLives, inTab, nextPn, NO_FILTERS, sortRows } from "../src/lib/deliverable-view.ts";
+import { applyFilters, completionEmail, formatDay, goLives, inTab, monogram, nextPn, NO_FILTERS, sortRows } from "../src/lib/deliverable-view.ts";
 
 const row = (o: Partial<DeliverableRow>): DeliverableRow => ({
   id: "x", pnNo: "", brand: "Brand", deliverables: [{ label: "1 IG Reel", status: "Pending" }], poc: "", pocName: "", pocCompany: "",
@@ -59,4 +59,12 @@ test("the open and closed buttons use the sheet's own campaign status", () => {
   const rows = [row({ id: "a", campaignStatus: "open" }), row({ id: "b", campaignStatus: "closed" }), row({ id: "c" })];
   assert.deepEqual(applyFilters(rows, { ...NO_FILTERS, campaign: "open" }, "").map((r) => r.id), ["a"]);
   assert.deepEqual(applyFilters(rows, { ...NO_FILTERS, campaign: "closed" }, "").map((r) => r.id), ["b"]);
+});
+
+test("monogram takes two letters and survives odd names", () => {
+  assert.equal(monogram("Amazon Alexa for Shopping"), "AA");
+  assert.equal(monogram("iQOO 16 Series"), "IQ");
+  assert.equal(monogram("“vivo x500 pro”"), "VX");
+  assert.equal(monogram("V"), "V");
+  assert.equal(monogram(" - "), "?");
 });

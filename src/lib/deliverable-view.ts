@@ -3,8 +3,10 @@ import type { DeliverableItem, DeliverableRow } from "@/app/api/deliverables/rou
 
 export type Tab = "active" | "awaiting" | "done" | "all";
 
-export const STATUS_LABEL: Record<DeliverableRow["overallStatus"], string> = {
-  pending: "Not started", "in-progress": "In progress", "awaiting-payment": "Awaiting payment", done: "Done",
+/** Production only. Work can be complete while its payment is still due. */
+export const WORK: Record<DeliverableRow["overallStatus"], { key: "idle" | "progress" | "done"; label: string }> = {
+  pending: { key: "idle", label: "Not started" }, "in-progress": { key: "progress", label: "In progress" },
+  "awaiting-payment": { key: "done", label: "Delivered" }, done: { key: "done", label: "Delivered" },
 };
 export const PAYMENT_LABEL = ["Unpaid", "Email sent", "50% received", "Paid"] as const;
 export const AGENCIES = ["LWT", "Momentum", "Jonathan/Pianosa", "Sociowash", "Socialcurrent"];
@@ -102,6 +104,14 @@ export function formatDay(date: string, today = dateStr()): string {
   return new Date(`${date}T00:00:00`).toLocaleDateString("en-GB", {
     day: "numeric", month: "short", ...(near ? { weekday: "short" } : { year: "numeric" }),
   });
+}
+
+/** Two letters for a campaign: "Amazon Alexa" is AA, "Gabit" is Ga, "iQOO 16" is IQ. */
+export function monogram(brand: string): string {
+  const words = brand.split(new RegExp("[^\\p{L}\\p{N}]+", "u")).filter(Boolean);
+  if (!words.length) return "?";
+  const [first, second] = words.map((w) => Array.from(w));
+  return first[0].toUpperCase() + (second && /\D/.test(second[0]) ? second[0].toUpperCase() : first[1] ?? "");
 }
 
 export const pendingLines = (r: DeliverableRow) => r.deliverables.filter((d) => d.status !== "Completed");

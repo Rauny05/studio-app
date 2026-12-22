@@ -70,7 +70,7 @@ function ScriptRow({ script, doc, isAdmin, onToggle, onDelete }: {
         <a href={doc.doc_url} target="_blank" rel="noopener noreferrer"><strong>{doc.name}</strong><Icon name="external" size={13} /></a>
         <small>{[script.title, script.sender_name || script.sender_email, formatDate(script.received_at)].join(" · ")}</small>
       </div>
-      <span className="ui-status" data-status={approved ? "done" : "awaiting-payment"}>
+      <span className="ui-status" data-work={approved ? "done" : "idle"}>
         {approved ? `Approved${doc.approved_by ? ` by ${doc.approved_by.split("@")[0]}` : ""}` : "To review"}
       </span>
       <div className="ui-row">

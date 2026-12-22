@@ -5,13 +5,19 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import type { DeliverableRow } from "@/app/api/deliverables/route";
 
 export type View = "list" | "cards";
-const CARD_MIN = 300, CARD_GAP = 16;
+export type Density = "comfortable" | "compact";
+/** Narrowest a card may get, the gap between cards, and a first guess at heights. Real heights are measured. */
+const SIZES = {
+  comfortable: { min: 296, gap: 16, card: 262, row: 60 },
+  compact: { min: 250, gap: 14, card: 214, row: 44 },
+};
 const scroller = () => document.getElementById("content");
 
 /** Draws only the campaigns near the screen, however many there are. */
-export function VirtualCardGrid({ items, view, renderCard }: {
+export function VirtualCardGrid({ items, view, density, renderCard }: {
   items: DeliverableRow[];
   view: View;
+  density: Density;
   renderCard: (row: DeliverableRow) => ReactNode;
 }) {
   const listRef = useRef<HTMLDivElement>(null);
@@ -33,22 +39,23 @@ export function VirtualCardGrid({ items, view, renderCard }: {
     return () => observer.disconnect();
   }, []);
 
-  const columns = view === "list" ? 1 : Math.max(1, Math.floor((width + CARD_GAP) / (CARD_MIN + CARD_GAP)));
+  const size = SIZES[density];
+  const columns = view === "list" ? 1 : Math.max(1, Math.floor((width + size.gap) / (size.min + size.gap)));
   const virtualizer = useVirtualizer({
     count: Math.ceil(items.length / columns),
     getScrollElement: scroller,
-    estimateSize: () => (view === "list" ? 61 : 316),
-    gap: view === "list" ? 0 : CARD_GAP,
+    estimateSize: () => (view === "list" ? size.row : size.card),
+    gap: view === "list" ? 0 : size.gap,
     overscan: view === "list" ? 6 : 2,
     scrollMargin: offset,
-    getItemKey: (i) => `${view}-${columns}-${items[i * columns]?.id}`,
+    getItemKey: (i) => `${view}-${density}-${columns}-${items[i * columns]?.id}`,
   });
 
   return (
-    <div ref={listRef} className="dl-list" data-view={view} style={{ height: virtualizer.getTotalSize() }}>
+    <div ref={listRef} className="dl-list" data-view={view} data-density={density} style={{ height: virtualizer.getTotalSize() }}>
       {virtualizer.getVirtualItems().map((line) => (
         <div key={line.key} ref={virtualizer.measureElement} data-index={line.index} className="dl-line"
-          style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, transform: `translateY(${line.start - offset}px)` }}>
+          style={{ gap: size.gap, gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, transform: `translateY(${line.start - offset}px)` }}>
           {items.slice(line.index * columns, (line.index + 1) * columns).map(renderCard)}
         </div>
       ))}

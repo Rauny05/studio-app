@@ -8,8 +8,10 @@ import { Icon } from "./Icon";
  * returns focus on close. Both kinds open in the centre. "panel" is wider and
  * fills the screen on a phone; "modal" stays a small window.
  */
-export function Dialog({ kind = "modal", label, title, onClose, footer, children }: {
+export function Dialog({ kind = "modal", wide = false, label, title, onClose, footer, children }: {
   kind?: "modal" | "panel";
+  /** Room for two columns. */
+  wide?: boolean;
   label: string;
   title?: ReactNode;
   onClose: () => void;
@@ -28,7 +30,7 @@ export function Dialog({ kind = "modal", label, title, onClose, footer, children
   return (
     <dialog
       ref={ref}
-      className={`ui-dialog ui-dialog-${kind}`}
+      className={`ui-dialog ui-dialog-${kind}${wide ? " ui-dialog-wide" : ""}`}
       aria-label={label}
       onCancel={(e) => { e.preventDefault(); onClose(); }}
       // Close only if the press also began outside, so selecting text and

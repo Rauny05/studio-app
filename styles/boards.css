@@ -9,7 +9,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: 24px;
+  padding: 24px var(--page-x);
 }
 .kanban-board {
   display: flex;
@@ -35,7 +35,7 @@
   min-width: 276px;
   background: var(--app-elevated);
   border: 1px solid var(--app-border);
-  border-radius: 14px;
+  border-radius: 12px;
   overflow: hidden;
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
@@ -68,7 +68,7 @@
   min-width: 0;
 }
 .kanban-column-count {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--app-text-muted);
   background: var(--app-hover);
@@ -147,10 +147,10 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 520;
   padding: 2px 7px;
-  border-radius: 99px;
+  border-radius: 6px;
   letter-spacing: 0.01em;
 }
 .kanban-tag.removable button {
@@ -188,12 +188,12 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--app-text-muted);
   margin-top: 7px;
 }
 .kanban-card-due.overdue {
-  color: #ef4444;
+  color: var(--ui-late);
 }
 /* Add card */
 .kanban-add-card-btn {
@@ -322,7 +322,7 @@
   padding: 6px 12px;
   font-size: 12.5px;
   font-weight: 480;
-  color: #ef4444;
+  color: var(--ui-late);
   background: rgba(239, 68, 68, 0.08);
   border: 1px solid rgba(239, 68, 68, 0.2);
   border-radius: 7px;
@@ -351,7 +351,7 @@
 }
 .kanban-icon-btn.danger:hover {
   background: rgba(239, 68, 68, 0.1);
-  color: #ef4444;
+  color: var(--ui-late);
 }
 /* ── Modal ──────────────────────────────────── */
 .modal-overlay {
@@ -369,7 +369,7 @@
 .modal-panel {
   background: var(--app-surface);
   border: 1px solid var(--app-border);
-  border-radius: 18px;
+  border-radius: 12px;
   width: 100%;
   max-width: 480px;
   box-shadow: var(--app-shadow-lg);
@@ -405,7 +405,7 @@
   overflow-y: auto;
 }
 .modal-label {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   text-transform: none;
   letter-spacing: 0.01em;
@@ -469,7 +469,7 @@
   margin-top: 6px;
   padding: 6px 10px;
   font-size: 12px;
-  color: #ef4444;
+  color: var(--ui-late);
   background: rgba(239, 68, 68, 0.07);
   border: 1px solid rgba(239, 68, 68, 0.2);
   border-radius: 6px;
@@ -632,7 +632,7 @@
   width: 320px;
   background: var(--app-surface);
   border: 1px solid var(--app-border);
-  border-radius: 14px;
+  border-radius: 12px;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
   z-index: 52;
   overflow: hidden;
@@ -651,7 +651,7 @@
   letter-spacing: 0;
 }
 .quick-add-kbd {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--app-text-muted);
   background: var(--app-elevated);
   border: 1px solid var(--app-border);
@@ -704,7 +704,7 @@
   min-height: 16px;
 }
 .kanban-card-type-badge {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.01em;
 }
@@ -761,14 +761,14 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   padding: 3px 8px;
   border-radius: 6px;
   white-space: nowrap;
 }
 .modal-column-badge {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--app-text-muted);
   background: var(--app-elevated);
   border: 1px solid var(--app-border);
@@ -791,7 +791,7 @@
   gap: 4px;
 }
 .modal-meta-label {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   text-transform: none;
   letter-spacing: 0.01em;
@@ -802,7 +802,7 @@
   gap: 4px;
 }
 .modal-priority-btn {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 520;
   padding: 3px 9px;
   border-radius: 6px;
@@ -839,7 +839,7 @@
   font-size: 12.5px;
 }
 .modal-date-input.overdue {
-  color: #ef4444;
+  color: var(--ui-late);
   border-color: rgba(239, 68, 68, 0.3);
 }
 /* Tabs */
@@ -894,7 +894,7 @@
   gap: 5px;
   margin-top: 8px;
   font-size: 12.5px;
-  color: #3b82f6;
+  color: var(--ui-progress);
   text-decoration: none;
   font-weight: 500;
 }
@@ -970,15 +970,15 @@
 /* ── Swipe-to-delete wrapper ──────────────────────────── */
 .board-card-swipe-wrapper {
   position: relative;
-  border-radius: 14px;
+  border-radius: 12px;
   overflow: hidden;
 }
 /* Red zone revealed when card slides left */
 .board-card-delete-bg {
   position: absolute;
   inset: 0;
-  background: #ef4444;
-  border-radius: 14px;
+  background: var(--ui-late);
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -993,7 +993,7 @@
   background: none;
   border: none;
   color: #fff;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.3px;
   cursor: pointer;
@@ -1006,7 +1006,7 @@
   inset: 0;
   z-index: 10;
   background: var(--app-surface);
-  border-radius: 14px;
+  border-radius: 12px;
   border: 1.5px solid rgba(239,68,68,0.3);
   display: flex;
   flex-direction: column;
@@ -1054,20 +1054,20 @@
   padding: 9px 0;
   border-radius: 9px;
   border: none;
-  background: #ef4444;
+  background: var(--ui-late);
   color: #fff;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: background 120ms;
 }
-.board-card-confirm-delete:hover { background: #dc2626; }
+.board-card-confirm-delete:hover { background: var(--ui-late); }
 /* Board card */
 .board-card {
   position: relative;
   background: var(--app-surface);
   border: 1px solid var(--app-border);
-  border-radius: 14px;
+  border-radius: 12px;
   overflow: hidden;
   transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
   cursor: pointer;
@@ -1129,7 +1129,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--app-text-muted);
 }
 .board-card-actions {
@@ -1170,7 +1170,7 @@
   transition: background 80ms ease;
 }
 .board-card-menu button:hover { background: var(--app-hover); }
-.board-card-menu button.danger { color: #ef4444; }
+.board-card-menu button.danger { color: var(--ui-late); }
 .board-card-menu button.danger:hover { background: rgba(239, 68, 68, 0.07); }
 .board-card-new {
   display: flex;
@@ -1180,7 +1180,7 @@
   gap: 10px;
   background: none;
   border: 2px dashed var(--app-border);
-  border-radius: 14px;
+  border-radius: 12px;
   padding: 32px 16px;
   cursor: pointer;
   font-size: 13px;
@@ -1239,7 +1239,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 24px 0;
+  padding: 12px var(--page-x) 0;
   font-size: 12px;
   color: var(--app-text-muted);
 }
@@ -1309,7 +1309,7 @@
   padding: 0 12px;
   font-size: 13px;
   font-weight: 500;
-  color: #ef4444;
+  color: var(--ui-late);
   background: rgba(239, 68, 68, 0.08);
   border: 1px solid rgba(239, 68, 68, 0.2);
   border-radius: 8px;
@@ -1340,7 +1340,7 @@
 }
 .kanban-icon-btn.danger:hover {
   background: rgba(239, 68, 68, 0.08);
-  color: #ef4444;
+  color: var(--ui-late);
 }
 /* On desktop the sidebar sits beside the page, so nothing should cover it. */
 @media (max-width: 768px) {
@@ -1405,7 +1405,7 @@
   }
 
   .modal-panel {
-    border-radius: 18px 18px 0 0;
+    border-radius: 12px 18px 0 0;
     max-height: 92dvh;
     max-width: 100%;
     width: 100%;
@@ -1415,7 +1415,7 @@
     max-height: 92dvh;
     max-width: 100%;
     width: 100%;
-    border-radius: 18px 18px 0 0;
+    border-radius: 12px 18px 0 0;
   }
 
   .modal-meta-row {
@@ -1435,7 +1435,7 @@
 
   .search-panel {
     margin: 0 8px;
-    border-radius: 14px;
+    border-radius: 12px;
   }
 
   /* ── Quick add FAB ───────────────────── */
@@ -1503,8 +1503,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--app-border);
+  padding: 0 0 16px;
   background: var(--app-bg);
   flex-wrap: wrap;
   flex-shrink: 0;
@@ -1539,7 +1538,7 @@
   cursor: pointer;
 }
 .filter-toggle-btn {
-  font-size: 11px;
+  font-size: 12px;
   padding: 5px 10px;
   border-radius: 7px;
   border: 1px solid var(--app-border);
@@ -1556,7 +1555,7 @@
   color: var(--app-purple);
 }
 .filter-clear-btn {
-  font-size: 11px;
+  font-size: 12px;
   padding: 4px 10px;
   border-radius: 6px;
   border: none;
@@ -1571,7 +1570,7 @@
   display: flex;
   align-items: center;
   gap: 3px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--app-text-muted);
 }
 /* Lift FAB above bottom nav in native app */

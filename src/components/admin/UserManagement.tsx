@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { signOut } from "next-auth/react";
 import { Icon } from "@/components/ui/Icon";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader, Section } from "@/components/ui/PageHeader";
 import type { AllowedUser } from "@/app/api/auth/[...nextauth]/route";
 
 /** Permission key and the page it opens. Scripts kept its old key, "projects". */
@@ -101,12 +101,35 @@ export function UserManagement() {
   }
 
   return (
-    <div className="ui-page ui-page-narrow">
+    <div className="ui-page">
       <PageHeader title="Team access" sub="Who can open RM Studio, and what they can change" />
       {error && <p className="ui-error" role="alert">{error}</p>}
 
-      <section className="ui-card">
-        <h2>Invite someone</h2>
+      <Section wide title={<>People{!loading && <span className="ui-count">{users.length + 1}</span>}</>}>
+        <ul className="tm-list">
+          <li className="tm-person"><div><strong>raunaq@rmmedia.in</strong><small>Admin, full access</small></div></li>
+          {users.map((user) => (
+            <li key={user.email} className="tm-person">
+              <div>
+                <strong>{user.email}</strong>
+                <small role="status">{saving === user.email ? "Saving…" : `Added ${new Date(user.addedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`}</small>
+              </div>
+              <Access permissions={user.permissions} disabled={saving === user.email} onChange={(next) => setPermissions(user.email, next)} />
+              {removing === user.email ? (
+                <span className="ui-row">
+                  <button type="button" className="ui-btn ui-btn-quiet" onClick={() => setRemoving(null)}>Cancel</button>
+                  <button type="button" className="ui-btn ui-btn-danger" onClick={() => removeUser(user.email)}>Remove access</button>
+                </span>
+              ) : (
+                <button type="button" className="ui-icon-btn" aria-label={`Remove ${user.email}`} title="Remove access" onClick={() => setRemoving(user.email)}><Icon name="trash" /></button>
+              )}
+            </li>
+          ))}
+        </ul>
+        {loading && <div className="ui-skeleton" aria-label="Loading team"><i /><i /></div>}
+      </Section>
+
+      <Section title="Invite someone" about="They sign in with Google using this address. You can change their access at any time.">
         <form className="ui-form" onSubmit={(e) => { e.preventDefault(); void addUser(); }}>
           <div className="ui-row">
             <input className="ui-input" type="email" required placeholder="name@company.com" aria-label="Email address" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} />
@@ -114,40 +137,11 @@ export function UserManagement() {
           </div>
           <Access permissions={newPerms} onChange={setNewPerms} />
         </form>
-      </section>
+      </Section>
 
-      <section className="ui-card">
-        <h2>Team{!loading && <span className="ui-count">{users.length + 1}</span>}</h2>
-        <ul>
-          <li className="tm-person"><div className="ui-card-head"><span><strong>raunaq@rmmedia.in</strong><small>Admin, full access</small></span></div></li>
-          {users.map((user) => (
-            <li key={user.email} className="tm-person">
-              <div className="ui-card-head">
-                <span>
-                  <strong>{user.email}</strong>
-                  <small>{saving === user.email ? "Saving…" : `Added ${new Date(user.addedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`}</small>
-                </span>
-                {removing === user.email ? (
-                  <span className="ui-row">
-                    <button type="button" className="ui-btn ui-btn-quiet" onClick={() => setRemoving(null)}>Cancel</button>
-                    <button type="button" className="ui-btn ui-btn-danger" onClick={() => removeUser(user.email)}>Remove access</button>
-                  </span>
-                ) : (
-                  <button type="button" className="ui-icon-btn" aria-label={`Remove ${user.email}`} onClick={() => setRemoving(user.email)}><Icon name="trash" /></button>
-                )}
-              </div>
-              <Access permissions={user.permissions} disabled={saving === user.email} onChange={(next) => setPermissions(user.email, next)} />
-            </li>
-          ))}
-        </ul>
-        {loading && <div className="ui-skeleton" aria-label="Loading team"><i /><i /></div>}
-      </section>
-
-      <section className="ui-card">
-        <h2>Something not loading?</h2>
-        <p>Signing out and back in refreshes your access. Nothing is lost.</p>
-        <button type="button" className="ui-btn" onClick={() => signOut({ callbackUrl: "/auth/signin" })}>Sign out and refresh</button>
-      </section>
+      <Section title="Something not loading?" about="Signing out and back in refreshes your access. Nothing is lost.">
+        <button type="button" className="ui-btn" style={{ alignSelf: "flex-start" }} onClick={() => signOut({ callbackUrl: "/auth/signin" })}>Sign out and refresh</button>
+      </Section>
     </div>
   );
 }

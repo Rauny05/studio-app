@@ -27,6 +27,9 @@ const PATHS = {
   bell: "M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4",
   signOut: "M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M15 8l4 4-4 4M19 12H9",
   sidebar: "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1M10 4v16",
+  more: "M5 12h.01M12 12h.01M19 12h.01",
+  open: "M9 5h10v10M19 5 5 19",
+  density: "M4 5h16M4 9.700h16M4 14.300h16M4 19h16",
 } as const;
 
 export type IconName = keyof typeof PATHS;

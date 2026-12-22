@@ -6,8 +6,9 @@ import type { ActivityEntry, DeliverableItem, DeliverableRow } from "@/app/api/d
 import { Dialog } from "@/components/ui/Dialog";
 import { Icon } from "@/components/ui/Icon";
 import { computeOverallStatus } from "@/lib/deliverable-merge";
-import { completionEmail, formatDay, dateStr, isCollab, isTbts, PAYMENT_LABEL, pendingLines, STATUS_LABEL } from "@/lib/deliverable-view";
+import { completionEmail, formatDay, dateStr, PAYMENT_LABEL, pendingLines } from "@/lib/deliverable-view";
 import { deleteDeliverable, saveDeliverable, setDeliverableHidden, useDeliverables } from "@/lib/deliverables-client";
+import { BrandMark, campaignFacts, CampaignState, PaymentLabel, Progress, Tags, WorkStatus } from "./CampaignParts";
 
 const onDay = (iso: string) => formatDay(dateStr(0, new Date(iso)));
 
@@ -23,25 +24,6 @@ export function CopyButton({ text, label, className = "ui-btn" }: { text: string
       {state === "ok" ? "Copied" : state === "failed" ? "Couldn't copy" : label}
     </button>
   );
-}
-
-export function Tags({ row }: { row: DeliverableRow }) {
-  return (
-    <>
-      {isTbts(row) && <span className="ui-tag" data-tag="tbts">TBTS</span>}
-      {isCollab(row) && <span className="ui-tag" data-tag="collab">Collab</span>}
-    </>
-  );
-}
-
-export function StatusLabel({ status }: { status: DeliverableRow["overallStatus"] }) {
-  return <span className="ui-status" data-status={status}>{STATUS_LABEL[status]}</span>;
-}
-
-/** The sheet's own Open or Closed for the campaign. */
-export function CampaignState({ state }: { state: DeliverableRow["campaignStatus"] }) {
-  if (!state) return null;
-  return <span className="ui-state" data-state={state}>{state === "open" ? "Open" : "Closed"}</span>;
 }
 
 function EmailDraft({ row, item }: { row: DeliverableRow; item: DeliverableItem }) {
@@ -176,22 +158,27 @@ export function DeliverablePanel({ row, onClose, readOnly = false }: { row: Deli
   /** Closing saves a half-finished note first, and stays open if that fails. */
   const close = async () => { if (!busy && (await saveNote())) onClose(); };
 
-  const left = pendingLines(row).length;
+  const { total, done, late } = campaignFacts(row);
 
   return (
     <Dialog
       kind="panel"
+      wide
       label={row.brand}
       onClose={close}
       title={
-        <>
-          <h2>{row.brand}</h2>
-          <p className="dp-meta">
-            <StatusLabel status={row.overallStatus} />
-            <CampaignState state={row.campaignStatus} />
-            <Tags row={row} />
-          </p>
-        </>
+        <div className="dp-title">
+          <BrandMark brand={row.brand} />
+          <div>
+            <h2>{row.brand}</h2>
+            <p className="dp-meta">
+              {row.pnNo && <span>{row.pnNo.toUpperCase()}</span>}
+              <WorkStatus status={row.overallStatus} />
+              <CampaignState state={row.campaignStatus} />
+              <Tags row={row} />
+            </p>
+          </div>
+        </div>
       }
       footer={
         <>
@@ -220,8 +207,10 @@ export function DeliverablePanel({ row, onClose, readOnly = false }: { row: Deli
         </p>
       )}
 
-      <section className="dp-section">
-        <h3>Deliverables <span>{left ? `${left} left` : row.deliverables.length ? "All done" : ""}</span></h3>
+      <div className="dp-grid">
+      <section className="dp-section dp-work">
+        <h3>Deliverables {total > 0 && <span>{done} of {total}</span>}</h3>
+        {total > 0 && <Progress done={done} total={total} />}
         <ul className="dp-lines">
           {row.deliverables.map((item, i) => (
             <Line key={`${i}-${item.label}`} row={row} item={item} busy={busy} readOnly={readOnly}
@@ -246,15 +235,16 @@ export function DeliverablePanel({ row, onClose, readOnly = false }: { row: Deli
         )}
       </section>
 
+      <aside className="dp-side">
       <section className="dp-section">
-        <h3>Payment <span>{PAYMENT_LABEL[row.paymentStep]}</span></h3>
+        <h3>Payment <PaymentLabel row={row} /></h3>
         <div className="dp-steps">
           {PAYMENT_LABEL.slice(1).map((label, i) => {
             const fromSheet = i + 1 <= (sheetRow?.paymentStep ?? 0);
             return (
               <button key={label} type="button" aria-pressed={i < row.paymentStep} disabled={busy || readOnly || fromSheet}
                 title={fromSheet ? "Marked in the sheet" : undefined} onClick={() => setPayment(i + 1)}>
-                {i < row.paymentStep && <Icon name="check" size={13} />}{label}
+                <i aria-hidden="true">{i < row.paymentStep && <Icon name="check" size={11} />}</i>{label}
               </button>
             );
           })}
@@ -266,33 +256,46 @@ export function DeliverablePanel({ row, onClose, readOnly = false }: { row: Deli
       </section>
 
       <section className="dp-section">
-        <h3>Details</h3>
+        <h3>Publishing</h3>
         <dl className="dp-facts">
-          {row.pnNo && <><dt>PN number</dt><dd>{row.pnNo.toUpperCase()} <CopyButton text={row.pnNo.toUpperCase()} label="Copy" className="ui-link" /></dd></>}
-          <dt>Goes live</dt>
-          <dd>
+          <dt>{late ? "Past go-live" : "Goes live"}</dt>
+          <dd data-late={late || undefined}>
             {isLocal && !readOnly
               ? <input type="date" className="ui-input" aria-label="Go-live date" value={row.goLiveDate ?? ""} disabled={busy} onChange={(e) => void save({ goLiveDate: e.target.value || undefined })} />
-              : <>{row.goLiveDate ? formatDay(row.goLiveDate) : "No date"}{!isLocal && <small>Set in the Google Sheet</small>}</>}
+              : row.goLiveDate ? formatDay(row.goLiveDate) : "No date"}
           </dd>
+          {row.month && <><dt>Month</dt><dd>{row.month}</dd></>}
+        </dl>
+        {!isLocal && <p className="ui-hint">The date is set in the Google Sheet.</p>}
+      </section>
+
+      <section className="dp-section">
+        <h3>Contact and reference</h3>
+        <dl className="dp-facts">
           {row.pocName && <><dt>Contact</dt><dd>{[row.pocName, row.pocCompany].filter(Boolean).join(", ")}</dd></>}
+          {row.pnNo && <><dt>PN number</dt><dd>{row.pnNo.toUpperCase()} <CopyButton text={row.pnNo.toUpperCase()} label="Copy" className="ui-link" /></dd></>}
           {row.invoiceNumber && <><dt>Invoice</dt><dd>{row.invoiceNumber}</dd></>}
         </dl>
+      </section>
+      </aside>
+
+      <section className="dp-section dp-notes">
         <label className="ui-field">
-          <span>Notes</span>
+          <h3>Notes</h3>
           <textarea rows={3} readOnly={readOnly} value={noteDraft ?? row.note} onChange={(e) => setNoteDraft(e.target.value)} />
         </label>
         {noteChanged && <button type="button" className="ui-btn" disabled={busy} onClick={() => void saveNote()}>Save note</button>}
       </section>
 
       {!!row.activityLog?.length && (
-        <section className="dp-section">
+        <section className="dp-section dp-log">
           <h3>Activity</h3>
           <ul className="dp-activity">
             {[...row.activityLog].reverse().slice(0, 8).map((e, i) => <li key={i}><span>{e.message}</span><time>{onDay(e.createdAt)}</time></li>)}
           </ul>
         </section>
       )}
+      </div>
     </Dialog>
   );
 }

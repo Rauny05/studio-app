@@ -3,21 +3,23 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Icon } from "@/components/ui/Icon";
-import { PageHeader, Tabs } from "@/components/ui/PageHeader";
+import { Overview, PageHeader, type Tone } from "@/components/ui/PageHeader";
 import { usePermission } from "@/hooks/use-permission";
-import { applyFilters, dateStr, inTab, NO_FILTERS, paymentSummary, sortRows, type Filters, type Sort, type Tab } from "@/lib/deliverable-view";
+import { applyFilters, dateStr, inTab, NO_FILTERS, paymentSummary, SORT_LABEL, sortRows, type Filters, type Sort, type Tab } from "@/lib/deliverable-view";
 import { refreshDeliverables, useDeliverables } from "@/lib/deliverables-client";
 import { MASTER_SHEET_URL } from "@/lib/sheet-config";
 import { DeliverableCard, DeliverableListRow } from "./DeliverableCard";
 import { CopyButton, DeliverablePanel } from "./DeliverablePanel";
-import { FilterMenu } from "./FilterMenu";
+import { FilterChips, FilterMenu } from "./FilterMenu";
 import { NewCampaign } from "./NewCampaign";
-import { VirtualCardGrid, type View } from "./VirtualCardGrid";
+import { VirtualCardGrid, type Density, type View } from "./VirtualCardGrid";
 
-const TABS: { key: Tab; label: string }[] = [
-  { key: "active", label: "Active" }, { key: "awaiting", label: "Awaiting payment" }, { key: "done", label: "Done" }, { key: "all", label: "All" },
+const TABS: { key: Tab; label: string; tone?: Tone }[] = [
+  { key: "all", label: "All campaigns" }, { key: "active", label: "Active", tone: "progress" },
+  { key: "awaiting", label: "Awaiting payment", tone: "waiting" }, { key: "done", label: "Completed", tone: "done" },
 ];
-const VIEW_KEY = "dl-view";
+const VIEW_KEY = "dl-view", DENSITY_KEY = "dl-density";
+const remember = (key: string, value: string) => { try { localStorage.setItem(key, value); } catch { /* storage blocked */ } };
 
 export function DeliverablesView() {
   const { all, visible, hidden, ready, syncing, error, lastFetched } = useDeliverables();
@@ -31,6 +33,7 @@ export function DeliverablesView() {
   const [sort, setSort] = useState<Sort>("sheet");
   const [showHidden, setShowHidden] = useState(false);
   const [view, setView] = useState<View>("cards");
+  const [density, setDensity] = useState<Density>("comfortable");
   const [openId, setOpenId] = useState<string | null>(params.get("open"));
   const [creating, setCreating] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -38,7 +41,12 @@ export function DeliverablesView() {
   // Links from search and notifications: /deliverables?open=<id>
   const linked = params.get("open");
   useEffect(() => { if (linked) setOpenId(linked); }, [linked]);
-  useEffect(() => { try { if (localStorage.getItem(VIEW_KEY) === "list") setView("list"); } catch { /* storage blocked */ } }, []);
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(VIEW_KEY) === "list") setView("list");
+      if (localStorage.getItem(DENSITY_KEY) === "compact") setDensity("compact");
+    } catch { /* storage blocked */ }
+  }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "f" && !document.querySelector("dialog[open]")) { e.preventDefault(); searchRef.current?.select(); }
@@ -62,7 +70,9 @@ export function DeliverablesView() {
 
   const open = useCallback((id: string) => setOpenId(id), []);
   const close = () => { setOpenId(null); if (linked) router.replace("/deliverables", { scroll: false }); };
-  const pickView = (next: View) => { setView(next); try { localStorage.setItem(VIEW_KEY, next); } catch { /* storage blocked */ } };
+  const pickView = (next: View) => { setView(next); remember(VIEW_KEY, next); };
+  const compact = density === "compact";
+  const pickDensity = () => { const next = compact ? "comfortable" : "compact"; setDensity(next); remember(DENSITY_KEY, next); };
 
   const Item = view === "list" ? DeliverableListRow : DeliverableCard;
   const elsewhere = matching.length - shown.length;
@@ -86,7 +96,7 @@ export function DeliverablesView() {
         </p>
       )}
 
-      <Tabs label="Show campaigns" value={tab} onChange={setTab} items={ready ? tabs : TABS} />
+      <Overview label="Show campaigns" value={tab} onChange={setTab} items={ready ? tabs : TABS} />
 
       <div className="dl-tools">
         <label className="ui-search-field">
@@ -101,21 +111,28 @@ export function DeliverablesView() {
             </button>
           ))}
         </div>
-        <FilterMenu rows={rows} filters={filters} onChange={setFilters} sort={sort} onSort={setSort}
+        <FilterMenu rows={rows} filters={filters} onChange={setFilters}
           hiddenCount={hidden.length} showHidden={showHidden} onShowHidden={setShowHidden} />
+        <select className="ui-select dl-sort" aria-label="Sort by" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+          {Object.entries(SORT_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+        </select>
+        <button type="button" className="ui-icon-btn dl-density" aria-pressed={compact} onClick={pickDensity} aria-label="Compact" title={compact ? "Switch to comfortable spacing" : "Switch to compact spacing"}><Icon name="density" /></button>
         <div className="ui-segment dl-layout" role="group" aria-label="Layout">
-          <button type="button" aria-pressed={view === "list"} onClick={() => pickView("list")} aria-label="List"><Icon name="rows" /></button>
-          <button type="button" aria-pressed={view === "cards"} onClick={() => pickView("cards")} aria-label="Cards"><Icon name="cards" /></button>
+          <button type="button" aria-pressed={view === "list"} onClick={() => pickView("list")} aria-label="List" title="List"><Icon name="rows" /></button>
+          <button type="button" aria-pressed={view === "cards"} onClick={() => pickView("cards")} aria-label="Cards" title="Cards"><Icon name="cards" /></button>
         </div>
       </div>
 
+      <FilterChips rows={rows} filters={filters} onChange={setFilters} />
+
       {view === "list" && shown.length > 0 && (
-        <div className="dl-head" aria-hidden="true"><span>Campaign</span><span>Deliverables</span><span>Goes live</span><span>Payment</span><span>Status</span></div>
+        <div className="dl-head" aria-hidden="true"><span>Campaign</span><span>PN number</span><span>Contact</span><span>Progress</span><span>Status</span><span>Goes live</span><span>Payment</span></div>
       )}
       {!ready && !error ? (
-        <div className="ui-skeleton" aria-label="Loading campaigns">{Array.from({ length: 8 }, (_, i) => <i key={i} />)}</div>
+        <div className={view === "list" ? "ui-skeleton" : "dl-skeleton"} aria-label="Loading campaigns">{Array.from({ length: 8 }, (_, i) => <i key={i} />)}</div>
       ) : shown.length ? (
-        <VirtualCardGrid items={shown} view={view} renderCard={(r) => <Item key={r.id} row={r} hidden={hiddenIds.has(r.id)} onOpen={open} />} />
+        <VirtualCardGrid items={shown} view={view} density={density}
+          renderCard={(r) => <Item key={r.id} row={r} hidden={hiddenIds.has(r.id)} selected={r.id === openId} canEdit={canEdit} onOpen={open} />} />
       ) : ready && (
         <div className="ui-empty">
           <p>{narrowed ? "Nothing here matches." : "No campaigns here."}</p>

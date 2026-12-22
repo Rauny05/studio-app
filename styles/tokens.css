@@ -1,0 +1,128 @@
+/* Design tokens. The only place colours, type, radii, shadows and timings are
+   set. data-theme is written on <html> before first paint (src/app/layout.tsx). */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces, back to front */
+  --app-bg: #f5f5f6;
+  --app-sidebar: #fbfbfc;
+  --app-surface: #ffffff;
+  --app-elevated: #ececef;
+  --app-hover: #f0f0f2;
+  --app-active: #e6e6ea;
+  --app-border: #e0e0e4;
+  --app-border-subtle: #ebebee;
+  --app-border-strong: #c9c9d0;
+  --app-overlay: rgb(24 24 27 / 0.32);
+
+  /* Text */
+  --app-text: #18181b;
+  --app-text-secondary: #4f4f57;
+  --app-text-muted: #696971;
+  --app-accent: #18181b;
+  --app-accent-fg: #ffffff;
+
+  /* Meaning */
+  --ui-idle: #696971;
+  --ui-progress: #2f62c4;
+  --ui-done: #1c734e;
+  --ui-waiting: #935a09;
+  --ui-late: #c03535;
+
+  /* Highlights for TBTS and collab campaigns */
+  --ui-tbts-tag: #d9d1ff;
+  --ui-tbts-ink: #2f2369;
+  --ui-collab-tag: #ffd3c4;
+  --ui-collab-ink: #6a2814;
+  --ui-wash: 26%;
+  --ui-wash-edge: 85%;
+
+  /* Type */
+  --text-title: 26px;
+  --text-section: 18px;
+  --text-card: 15px;
+  --text-body: 14px;
+  --text-ui: 13px;
+  --text-meta: 12.5px;
+
+  /* Shape and space */
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --page-x: clamp(24px, 2.4vw, 40px);
+  --control: 34px;
+
+  /* Depth */
+  --app-shadow-sm: 0 1px 2px rgb(24 24 27 / 0.05);
+  --app-shadow-md: 0 1px 2px rgb(24 24 27 / 0.05), 0 6px 16px -6px rgb(24 24 27 / 0.14);
+  --app-shadow-lg: 0 2px 6px rgb(24 24 27 / 0.06), 0 18px 48px -12px rgb(24 24 27 / 0.24);
+
+  /* Motion */
+  --t-hover: 130ms;
+  --t-panel: 200ms;
+  --ui-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Older names still used by the project boards */
+  --app-purple: var(--app-text);
+  --app-purple-light: var(--app-text);
+  --ui-muted: var(--app-text-muted);
+  --background: #fff;
+  --foreground: #000;
+  --unfocused-border-color: #e4e4e7;
+  --focused-border-color: #666;
+  --button-disabled-color: #f4f4f5;
+  --disabled-text-color: #aaa;
+  --geist-border-radius: 5px;
+  --geist-quarter-pad: 6px;
+  --geist-half-pad: 12px;
+  --geist-pad: 24px;
+  --geist-font: "Inter";
+  --geist-error: #e00;
+  --subtitle: #666;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --app-bg: #101012;
+  --app-sidebar: #141416;
+  --app-surface: #19191c;
+  --app-elevated: #202024;
+  --app-hover: #1f1f23;
+  --app-active: #2a2a2f;
+  --app-border: #2c2c30;
+  --app-border-subtle: #242428;
+  --app-border-strong: #46464d;
+  --app-overlay: rgb(6 6 8 / 0.62);
+
+  --app-text: #f4f4f5;
+  --app-text-secondary: #b0b0b8;
+  --app-text-muted: #92929b;
+  --app-accent: #f4f4f5;
+  --app-accent-fg: #101012;
+
+  --ui-idle: #a1a1aa;
+  --ui-progress: #82aaff;
+  --ui-done: #51b88b;
+  --ui-waiting: #e4ad60;
+  --ui-late: #ef7777;
+
+  --ui-tbts-tag: #c9befa;
+  --ui-collab-tag: #f8c3b2;
+  --ui-wash: 9%;
+  --ui-wash-edge: 34%;
+
+  --app-shadow-sm: none;
+  --app-shadow-md: 0 8px 24px -8px rgb(0 0 0 / 0.5);
+  --app-shadow-lg: 0 24px 64px -12px rgb(0 0 0 / 0.7);
+
+  --background: #101012;
+  --foreground: #f4f4f5;
+  --unfocused-border-color: #2c2c30;
+  --focused-border-color: #92929b;
+  --button-disabled-color: #19191c;
+  --geist-error: #ef7777;
+  --subtitle: #92929b;
+}
