@@ -25,7 +25,7 @@ export function DeliverablesView() {
   const router = useRouter();
   const params = useSearchParams();
   const tabParam = params.get("tab");
-  const [tab, setTab] = useState<Tab>(TABS.find((t) => t.key === tabParam)?.key ?? "active");
+  const [tab, setTab] = useState<Tab>(TABS.find((t) => t.key === tabParam)?.key ?? "all");
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [sort, setSort] = useState<Sort>("sheet");
