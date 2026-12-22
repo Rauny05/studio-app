@@ -16,7 +16,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
   const router = useRouter();
   const { data: session } = useSession();
   const { all } = useDeliverables();
-  const { cards, columns, boards } = useKanbanStore();
+  const { cards, columns, boards, openCard } = useKanbanStore();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
 
@@ -38,10 +38,10 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
       .map((c) => ({
         key: `c-${c.id}`, icon: "scripts" as const, title: c.title,
         meta: [boards.find((b) => b.id === c.boardId)?.title, columns[c.columnId]?.title].filter(Boolean).join(" · "),
-        go: open(`/projects/${c.boardId}`),
+        go: () => { openCard(c.id); open(`/projects/${c.boardId}`)(); },
       }));
     return [...campaigns, ...projectCards, ...pages];
-  }, [query, all, cards, columns, boards, session, router, onClose]);
+  }, [query, all, cards, columns, boards, openCard, session, router, onClose]);
 
   useEffect(() => { document.getElementById(`search-${active}`)?.scrollIntoView({ block: "nearest" }); }, [active]);
 
