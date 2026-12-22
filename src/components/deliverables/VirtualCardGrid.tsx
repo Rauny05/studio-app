@@ -5,7 +5,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import type { DeliverableRow } from "@/app/api/deliverables/route";
 
 export type View = "list" | "cards";
-const CARD_MIN = 290, CARD_GAP = 16;
+const CARD_MIN = 300, CARD_GAP = 16;
 const scroller = () => document.getElementById("content");
 
 /** Draws only the campaigns near the screen, however many there are. */
@@ -37,7 +37,7 @@ export function VirtualCardGrid({ items, view, renderCard }: {
   const virtualizer = useVirtualizer({
     count: Math.ceil(items.length / columns),
     getScrollElement: scroller,
-    estimateSize: () => (view === "list" ? 61 : 292),
+    estimateSize: () => (view === "list" ? 61 : 316),
     gap: view === "list" ? 0 : CARD_GAP,
     overscan: view === "list" ? 6 : 2,
     scrollMargin: offset,

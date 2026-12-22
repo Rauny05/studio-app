@@ -1,8 +1,8 @@
-import { memo } from "react";
+import { memo, type CSSProperties } from "react";
 import type { DeliverableRow } from "@/app/api/deliverables/route";
 import { Icon } from "@/components/ui/Icon";
-import { formatDay, dateStr, isCollab, isTbts, PAYMENT_LABEL, pendingLines } from "@/lib/deliverable-view";
-import { StatusLabel, Tags } from "./DeliverablePanel";
+import { brandHue, formatDay, dateStr, isCollab, isTbts, PAYMENT_LABEL, pendingLines } from "@/lib/deliverable-view";
+import { CampaignState, StatusLabel, Tags } from "./DeliverablePanel";
 
 interface Props { row: DeliverableRow; hidden: boolean; onOpen: (id: string) => void }
 
@@ -20,14 +20,22 @@ function facts(row: DeliverableRow) {
   };
 }
 
+/** Brand initial on a colour that stays the same for every campaign of that brand. */
+function BrandMark({ brand }: { brand: string }) {
+  return <span className="dl-mark" style={{ "--hue": brandHue(brand) } as CSSProperties} aria-hidden="true">{brand.replace(/^[\s"'“‘(\[#]+/, "").charAt(0).toUpperCase() || "?"}</span>;
+}
+
 /** One line of the list. */
 export const DeliverableListRow = memo(function DeliverableListRow({ row, hidden, onOpen }: Props) {
   const { total, done, late, highlight, contact, payment } = facts(row);
   return (
     <button type="button" className="dl-row" data-highlight={highlight} data-hidden={hidden || undefined} onClick={() => onOpen(row.id)}>
       <span className="dl-name">
-        <span className="dl-brand"><strong>{row.brand || "No brand"}</strong><Tags row={row} /></span>
-        <small>{[row.pnNo.toUpperCase(), contact, hidden && "Hidden"].filter(Boolean).join(" · ")}</small>
+        <BrandMark brand={row.brand} />
+        <span>
+          <span className="dl-brand"><strong>{row.brand || "No brand"}</strong><Tags row={row} /></span>
+          <small>{[row.pnNo.toUpperCase(), contact, hidden && "Hidden"].filter(Boolean).join(" · ")}</small>
+        </span>
       </span>
       <span className="dl-lines">
         <span>{row.deliverables.map((d) => d.label).join(", ") || "Nothing listed"}</span>
@@ -35,7 +43,7 @@ export const DeliverableListRow = memo(function DeliverableListRow({ row, hidden
       </span>
       <span className="dl-date" data-late={late || undefined}>{row.goLiveDate ? formatDay(row.goLiveDate) : ""}</span>
       <span className="dl-pay">{payment}</span>
-      <StatusLabel status={row.overallStatus} />
+      <span className="dl-status"><StatusLabel status={row.overallStatus} /><CampaignState state={row.campaignStatus} /></span>
     </button>
   );
 });
@@ -47,16 +55,26 @@ export const DeliverableCard = memo(function DeliverableCard({ row, hidden, onOp
   const lines = [...row.deliverables].sort((a, b) => Number(a.status === "Completed") - Number(b.status === "Completed"));
   const more = lines.length - MAX_LINES;
   return (
-    <button type="button" className="dl-card" data-highlight={highlight} data-hidden={hidden || undefined} onClick={() => onOpen(row.id)}>
+    <button type="button" className="dl-card" data-status={row.overallStatus} data-highlight={highlight} data-hidden={hidden || undefined} onClick={() => onOpen(row.id)}>
       <span className="dl-card-top">
         <StatusLabel status={row.overallStatus} />
-        <span>{[row.pnNo.toUpperCase(), hidden && "Hidden"].filter(Boolean).join(" · ")}</span>
+        {hidden && <span>Hidden</span>}
+        <CampaignState state={row.campaignStatus} />
       </span>
       <span className="dl-card-title">
-        <strong>{row.brand || "No brand"}</strong>
+        <BrandMark brand={row.brand} />
+        <span>
+          <strong>{row.brand || "No brand"}</strong>
+          <small>{[row.pnNo.toUpperCase(), contact].filter(Boolean).join(" · ")}</small>
+        </span>
         <Tags row={row} />
       </span>
-      {contact && <span className="dl-card-contact">{contact}</span>}
+      {total > 0 && (
+        <span className="dl-card-progress">
+          <span className="dl-bar" aria-hidden="true"><i style={{ transform: `scaleX(${done / total})` }} /></span>
+          <small>{done} of {total} done</small>
+        </span>
+      )}
       <span className="dl-card-lines">
         {lines.slice(0, more === 1 ? MAX_LINES + 1 : MAX_LINES).map((d, i) => (
           <span key={i} data-done={d.status === "Completed"}>
@@ -74,7 +92,6 @@ export const DeliverableCard = memo(function DeliverableCard({ row, hidden, onOp
           <span className="dl-meter" aria-hidden="true">{[1, 2, 3].map((s) => <i key={s} data-on={s <= row.paymentStep} />)}</span>
         </span>
       </span>
-      {total > 0 && <span className="sr-only">{done} of {total} done</span>}
     </button>
   );
 });

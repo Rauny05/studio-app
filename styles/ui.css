@@ -2,6 +2,7 @@
 
 :root {
   --ui-idle: #71717a;
+  --ui-new: #0f7285;
   --ui-progress: #2563c9;
   --ui-waiting: #a15c00;
   --ui-done: #15803d;
@@ -18,6 +19,7 @@
 }
 html[data-theme="dark"] {
   --ui-idle: #a1a1a8;
+  --ui-new: #79cbd8;
   --ui-progress: #7fb0ff;
   --ui-waiting: #e8b04f;
   --ui-done: #6bcf8e;
@@ -33,6 +35,7 @@ html[data-theme="dark"] {
 @media (prefers-color-scheme: dark) {
   html:not([data-theme]) {
     --ui-idle: #a1a1a8;
+  --ui-new: #79cbd8;
     --ui-progress: #7fb0ff;
     --ui-waiting: #e8b04f;
     --ui-done: #6bcf8e;
@@ -140,9 +143,12 @@ html[data-theme="light"] { color-scheme: light; }
 .ui-status { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; white-space: nowrap; color: var(--ui-idle); }
 .ui-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .ui-status[data-status="pending"]::before { background: none; box-shadow: inset 0 0 0 1.5px currentColor; }
+.ui-status[data-status="pending"] { color: var(--ui-new); }
 .ui-status[data-status="in-progress"] { color: var(--ui-progress); }
 .ui-status[data-status="awaiting-payment"] { color: var(--ui-waiting); }
 .ui-status[data-status="done"] { color: var(--ui-done); }
+.ui-state { flex-shrink: 0; padding: 4px 10px; border-radius: 7px; background: color-mix(in srgb, var(--ui-late) 17%, transparent); color: var(--ui-late); font-size: 13px; font-weight: 600; line-height: 1.2; }
+.ui-state[data-state="closed"] { background: color-mix(in srgb, var(--ui-done) 17%, transparent); color: var(--ui-done); }
 .ui-tag { flex-shrink: 0; padding: 4px 11px; border-radius: 7px; font-size: 14px; font-weight: 600; line-height: 1.2; }
 .ui-tag[data-tag="tbts"] { background: var(--ui-tbts-line); color: var(--ui-tbts); }
 .ui-tag[data-tag="collab"] { background: var(--ui-collab-line); color: var(--ui-collab); }

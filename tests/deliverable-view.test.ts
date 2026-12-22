@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { DeliverableRow } from "../src/app/api/deliverables/route.ts";
-import { applyFilters, completionEmail, formatDay, goLives, inTab, nextPn, NO_FILTERS, sortRows } from "../src/lib/deliverable-view.ts";
+import { applyFilters, brandHue, completionEmail, formatDay, goLives, inTab, nextPn, NO_FILTERS, sortRows } from "../src/lib/deliverable-view.ts";
 
 const row = (o: Partial<DeliverableRow>): DeliverableRow => ({
   id: "x", pnNo: "", brand: "Brand", deliverables: [{ label: "1 IG Reel", status: "Pending" }], poc: "", pocName: "", pocCompany: "",
@@ -53,4 +53,16 @@ test("dates and the next PN number", () => {
   assert.match(formatDay("2027-01-07", "2026-12-22"), /^Thu,? 7 Jan$/);
   assert.match(formatDay("2025-02-03", "2026-12-22"), /2025$/);
   assert.equal(nextPn([row({ pnNo: "dec26-01" }), row({ pnNo: "DEC26-02" })], new Date(2026, 11, 22)), "DEC26-03");
+});
+
+test("the open and closed buttons use the sheet's own campaign status", () => {
+  const rows = [row({ id: "a", campaignStatus: "open" }), row({ id: "b", campaignStatus: "closed" }), row({ id: "c" })];
+  assert.deepEqual(applyFilters(rows, { ...NO_FILTERS, campaign: "open" }, "").map((r) => r.id), ["a"]);
+  assert.deepEqual(applyFilters(rows, { ...NO_FILTERS, campaign: "closed" }, "").map((r) => r.id), ["b"]);
+});
+
+test("a brand keeps one colour across its campaigns", () => {
+  assert.equal(brandHue("OPPO Reno17"), brandHue("Oppo x RD collaboration"));
+  assert.notEqual(brandHue("OPPO Reno17"), brandHue("vivo Ignite"));
+  assert.ok(brandHue("") >= 0);
 });

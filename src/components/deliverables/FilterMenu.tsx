@@ -9,6 +9,9 @@ const unique = (values: string[]) => Array.from(new Set(values.map((v) => v.trim
 const az = (values: string[]) => unique(values).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
 const same = (values: readonly string[]) => values.map((v) => [v, v] as const);
 
+/** Open and Closed have their own buttons next to this menu. */
+type Field = Exclude<keyof Filters, "campaign">;
+
 function useOptions(rows: DeliverableRow[]) {
   return useMemo(() => {
     const types = new Set(rows.flatMap((r) => r.deliverables.map((d) => lineType(d.label))));
@@ -19,9 +22,8 @@ function useOptions(rows: DeliverableRow[]) {
       month: { label: "Month", options: same(unique(rows.map((r) => r.month))) },
       type: { label: "Type", options: Object.entries(TYPE_LABEL).filter(([k]) => types.has(k as keyof typeof TYPE_LABEL)) },
       payment: { label: "Payment", options: PAYMENT_LABEL.map((l, i) => [String(i), l] as const) },
-      campaign: { label: "Campaign", options: [["open", "Open"], ["closed", "Closed"]] },
       tag: { label: "Tag", options: [["tbts", "TBTS"], ["collab", "Collab"]] },
-    } satisfies Record<keyof Filters, { label: string; options: readonly (readonly [string, string])[] }>;
+    } satisfies Record<Field, { label: string; options: readonly (readonly [string, string])[] }>;
   }, [rows]);
 }
 
@@ -38,7 +40,7 @@ export function FilterMenu({ rows, filters, onChange, sort, onSort, hiddenCount,
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const fields = useOptions(rows);
-  const keys = Object.keys(fields) as (keyof Filters)[];
+  const keys = Object.keys(fields) as Field[];
   const active = keys.filter((k) => filters[k]);
 
   useEffect(() => {

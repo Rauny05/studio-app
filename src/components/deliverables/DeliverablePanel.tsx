@@ -38,6 +38,12 @@ export function StatusLabel({ status }: { status: DeliverableRow["overallStatus"
   return <span className="ui-status" data-status={status}>{STATUS_LABEL[status]}</span>;
 }
 
+/** The sheet's own Open or Closed for the campaign. */
+export function CampaignState({ state }: { state: DeliverableRow["campaignStatus"] }) {
+  if (!state) return null;
+  return <span className="ui-state" data-state={state}>{state === "open" ? "Open" : "Closed"}</span>;
+}
+
 function EmailDraft({ row, item }: { row: DeliverableRow; item: DeliverableItem }) {
   const { subject, body } = completionEmail(row, item, item.publishedUrl ?? "", item.completedAt ? new Date(item.completedAt) : undefined);
   const s = encodeURIComponent(subject), b = encodeURIComponent(body);
@@ -182,7 +188,7 @@ export function DeliverablePanel({ row, onClose, readOnly = false }: { row: Deli
           <h2>{row.brand}</h2>
           <p className="dp-meta">
             <StatusLabel status={row.overallStatus} />
-            {row.campaignStatus && <span>Campaign {row.campaignStatus}</span>}
+            <CampaignState state={row.campaignStatus} />
             <Tags row={row} />
           </p>
         </>

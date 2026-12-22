@@ -30,7 +30,7 @@ export function DeliverablesView() {
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [sort, setSort] = useState<Sort>("sheet");
   const [showHidden, setShowHidden] = useState(false);
-  const [view, setView] = useState<View>("list");
+  const [view, setView] = useState<View>("cards");
   const [openId, setOpenId] = useState<string | null>(params.get("open"));
   const [creating, setCreating] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -38,7 +38,7 @@ export function DeliverablesView() {
   // Links from search and notifications: /deliverables?open=<id>
   const linked = params.get("open");
   useEffect(() => { if (linked) setOpenId(linked); }, [linked]);
-  useEffect(() => { try { if (localStorage.getItem(VIEW_KEY) === "cards") setView("cards"); } catch { /* storage blocked */ } }, []);
+  useEffect(() => { try { if (localStorage.getItem(VIEW_KEY) === "list") setView("list"); } catch { /* storage blocked */ } }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "f" && !document.querySelector("dialog[open]")) { e.preventDefault(); searchRef.current?.select(); }
@@ -50,7 +50,11 @@ export function DeliverablesView() {
   const query = useDeferredValue(search);
   const rows = showHidden ? all : visible;
   const hiddenIds = useMemo(() => new Set(hidden), [hidden]);
-  const matching = useMemo(() => sortRows(applyFilters(rows, filters, query), sort, dateStr()), [rows, filters, query, sort]);
+  const either = useMemo(() => sortRows(applyFilters(rows, { ...filters, campaign: "" }, query), sort, dateStr()), [rows, filters, query, sort]);
+  const matching = useMemo(() => (filters.campaign ? either.filter((r) => r.campaignStatus === filters.campaign) : either), [either, filters.campaign]);
+  const states = useMemo(() => (["open", "closed"] as const).map((key) => ({
+    key, count: either.filter((r) => inTab(r, tab) && r.campaignStatus === key).length,
+  })), [either, tab]);
   const shown = useMemo(() => matching.filter((r) => inTab(r, tab)), [matching, tab]);
   const tabs = useMemo(() => TABS.map((t) => ({ ...t, count: matching.filter((r) => inTab(r, t.key)).length })), [matching]);
   // A hidden or freshly completed card can still be open, whatever the filters say.
@@ -89,9 +93,17 @@ export function DeliverablesView() {
           <Icon name="search" />
           <input ref={searchRef} type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Brand, PN number, contact or note" aria-label="Search campaigns" />
         </label>
+        <div className="ui-segment dl-states" role="group" aria-label="Campaign open or closed">
+          {states.map(({ key, count }) => (
+            <button key={key} type="button" data-state={key} aria-pressed={filters.campaign === key}
+              onClick={() => setFilters({ ...filters, campaign: filters.campaign === key ? "" : key })}>
+              {key === "open" ? "Open" : "Closed"}{ready && <span>{count}</span>}
+            </button>
+          ))}
+        </div>
         <FilterMenu rows={rows} filters={filters} onChange={setFilters} sort={sort} onSort={setSort}
           hiddenCount={hidden.length} showHidden={showHidden} onShowHidden={setShowHidden} />
-        <div className="ui-segment" role="group" aria-label="Layout">
+        <div className="ui-segment dl-layout" role="group" aria-label="Layout">
           <button type="button" aria-pressed={view === "list"} onClick={() => pickView("list")} aria-label="List"><Icon name="rows" /></button>
           <button type="button" aria-pressed={view === "cards"} onClick={() => pickView("cards")} aria-label="Cards"><Icon name="cards" /></button>
         </div>

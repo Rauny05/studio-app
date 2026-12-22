@@ -24,6 +24,14 @@ export function lineType(label: string): LineType {
   return "general";
 }
 
+/** Same first word, same colour: every OPPO campaign matches, OPPO and vivo do not. */
+export function brandHue(brand: string): number {
+  const word = brand.toLowerCase().trim().split(/[\s\-–|:/&,]+/)[0];
+  let hash = 0;
+  for (const c of word) hash = (hash * 31 + c.codePointAt(0)!) >>> 0;
+  return Math.round((hash * 137.508) % 360);
+}
+
 const texts = (r: DeliverableRow) => [r.pnNo, r.brand, r.poc, r.note, r.invoiceNumber, ...r.deliverables.map((d) => d.label)];
 export const isTbts = (r: DeliverableRow) => texts(r).some((t) => /\bTBTS\b/i.test(t));
 export const isCollab = (r: DeliverableRow) => texts(r).some((t) => /collab/i.test(t));
